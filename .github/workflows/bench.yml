@@ -1,0 +1,39 @@
+name: bench — cloud Cycles speed test
+on:
+  workflow_dispatch:
+    inputs:
+      size: {default: '1080x1920', type: string}
+      samples: {default: '6', type: string}
+      thresh: {default: '0.12', type: string}
+      bounces: {default: '1', type: string}
+      times: {default: '86.0,86.2,7.0,19.3', type: string}
+permissions:
+  contents: read
+jobs:
+  bench:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cache Blender 4.2.9
+        id: bc
+        uses: actions/cache@v4
+        with:
+          path: /opt/blender
+          key: blender-4.2.9-linux-x64
+      - name: Install Blender 4.2.9 LTS (headless)
+        if: steps.bc.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL -o /tmp/blender.tar.xz https://download.blender.org/release/Blender4.2/blender-4.2.9-linux-x64.tar.xz
+          mkdir -p /opt/blender && tar -xJf /tmp/blender.tar.xz -C /opt/blender --strip-components=1
+          /opt/blender/blender --version | head -2
+      - name: Bench
+        run: |
+          mkdir -p out
+          /opt/blender/blender -b --python bl/build.py -- --preview "${{ inputs.times }}" --out out --size "${{ inputs.size }}" --samples "${{ inputs.samples }}" --thresh "${{ inputs.thresh }}" --bounces "${{ inputs.bounces }}" --jpeg 95 2>&1 | grep -E "FRAME|DONE|SHOTS|LOOK|Error|Traceback|File |nproc" 
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bench-frames
+          path: out
+          retention-days: 3
