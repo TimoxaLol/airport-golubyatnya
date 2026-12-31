@@ -219,7 +219,7 @@ def init_extras(font):
         burst = []
         for k in range(20):
             o = C.add('fw_%d_%d' % (b, k), 'sphere', (0, 0, 0), scale=(0.16, 0.16, 0.16),
-                      material=C.mat('fw_' + fwcols[b], fwcols[b], 0.4, emit=fwcols[b], es=28.0), coll=cA)
+                      material=C.mat('fw_' + fwcols[b], fwcols[b], 0.4, emit=fwcols[b], es=7.0), coll=cA)
             vis(o, False); burst.append(o)
         X['fw'].append(burst)
     # extra dovecote poles in the yard (so «на каждом столбе» reads well)
@@ -520,7 +520,7 @@ def s7_upd(lt, t, d, u):
         for (a, b) in RINGS:
             q = (t - a) / 0.85 - k * 0.2
             if a <= t <= b and 0.0 <= q <= 1.0:
-                r = 0.36 + 0.16 * k + 0.62 * ease_out(q)
+                r = 0.30 + 0.10 * k + 0.42 * ease_out(q)
                 arc.scale = (r, r, 0.45)
                 arc.location = (0, -0.02, -0.42 + 0.12 * q - 0.18 * k)
                 arc.rotation_euler = Euler((math.pi / 2, 0, 0.0 + k * 0.35))

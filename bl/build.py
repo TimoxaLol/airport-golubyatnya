@@ -40,7 +40,7 @@ if args.skipbuild and args.blend and os.path.exists(args.blend):
     bpy.ops.wm.open_mainfile(filepath=args.blend)
 else:
     sc = bpy.context.scene
-    font = bpy.data.fonts.load(os.path.join(ROOT, 'assets', 'fonts', 'Montserrat.ttf'))
+    font = bpy.data.fonts.load(os.path.join(ROOT, 'assets', 'fonts', 'Montserrat-Black.ttf'))
     W.init(font)
     W.build_A()
     W.build_B()
