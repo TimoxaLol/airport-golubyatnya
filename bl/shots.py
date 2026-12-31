@@ -1,5 +1,5 @@
 """Storyboard: 25 shots — cameras, moods, snow, absolute per-frame animation."""
-import bpy, math, random
+import bpy, math, random, os
 from mathutils import Vector, Euler, Matrix
 import core as C
 import sets as S
@@ -1656,8 +1656,83 @@ def apply_frame(idx):
     return s['name']
 
 def validate():
+    _add_cover()
     assert abs(SHOTS[0]['t0']) < 1e-6, SHOTS[0]['t0']
     for a, b in zip(SHOTS, SHOTS[1:]):
         assert abs(a['t1'] - b['t0']) < 1e-6, (a['name'], a['t1'], b['name'], b['t0'])
     assert abs(SHOTS[-1]['t1'] - TOTAL / FPS) < 0.01, (SHOTS[-1]['t1'], TOTAL / FPS)
     return len(SHOTS)
+
+# ================================================================== cover (thumbnail still) — only when V2_COVER=1
+def _add_cover():
+    import os
+    if not os.environ.get('V2_COVER'):
+        return
+    A = H['A']
+    CROWD_C = [(-1.45, 1.45), (-0.55, 1.05), (0.35, 1.40), (1.25, 1.05), (2.15, 1.35), (3.05, 1.10)]
+    GRAN_C = [(1.35, -1.55), (2.2, -0.85), (0.75, -0.45)]
+
+    def c_enter():
+        A_base(cast=False, term=True)
+        term_full(2)
+        vis(A['styopa']['root'], True)
+        for g in A['grannies'] + A['crowd']:
+            vis(g['root'], True)
+        set_on(A['df_parts'], True); set_on(A['belt_parts'], True); set_on(A['luggage'], True)
+        set_on(A['tower_parts'], True); set_on(A['horns'], True); vis(A['tower_lamp'], True)
+        vis(A['flag_root'], True); vis(A['sock_root'], True)
+        for p in A['pg']:
+            vis(p['root'], True)
+            if p['letter'] is not None:
+                p['letter'].hide_render = True
+        A['t_lights'][0].data.energy = 520; A['t_lights'][1].data.energy = 520
+
+    def c_upd(lt, t, d, u):
+        tt = 90.4 + lt
+        cam = SC['cam']
+        try:
+            cam.data.dof.aperture_fstop = float(os.environ.get('V2_COVER_FSTOP', '5.6'))
+        except Exception:
+            pass
+        _fws(tt)
+        calm = 1.0
+        for i, g in enumerate(A['crowd']):
+            x, y = CROWD_C[i]
+            w = abs(math.sin(tt * 8.0 + i * 1.1)); ph = 0.5 + 0.5 * math.sin(tt * 8.0 + i * 1.1)
+            place(g, 'A', x, y, 0.0, rotz=0.10 * (i - 2.5), dz=0.11 * calm * w)
+            arm(g, 'L', -0.25, 0.24 + calm * (1.25 + 0.5 * ph)); arm(g, 'R', -0.25, 0.24 + calm * (1.25 + 0.5 * (1 - ph)))
+            mouth(g, 0.35 + 0.45 * calm * abs(math.sin(tt * 9.0 + i * 1.7)))
+        for i, g in enumerate(A['grannies']):
+            gx, gy = GRAN_C[i]
+            place(g, 'A', gx, gy, 0.0, rotz=-0.20 + 0.16 * i, dz=0.03 * calm * abs(math.sin(tt * 8 + i)))
+            arm(g, 'L', -0.25, 0.24 + calm * (1.35 + 0.35 * math.sin(tt * 8.2 + i))); arm(g, 'R', -0.25, 0.24 + calm * (1.35 + 0.35 * math.sin(tt * 8.2 + i + 1.3)))
+            mouth(g, 0.35 + 0.45 * calm * abs(math.sin(tt * 7.5 + i)))
+        st = A['styopa']
+        w = abs(math.sin(tt * 7.6))
+        place(st, 'A', 5.0, -5.2, 0.0, rotz=-0.18, dz=0.10 * calm * w)
+        arm(st, 'L', -0.3, 0.24 + 1.95 + 0.12 * math.sin(tt * 8)); arm(st, 'R', -0.3, 0.24 + 1.95 + 0.12 * math.sin(tt * 8 + 1.2))
+        mouth(st, 0.62)
+        # pigeons circling over the terminal
+        for i, p in enumerate(A['pg']):
+            c = (2.9, 7.6, 9.0 + 0.4 * (i % 3))
+            pg_fly(p, tt, c, 4.7 + 0.4 * i, 2.5 + 0.22 * i, 2.3 + 0.2 * i, w=1.55 - 0.05 * i, ph=i * 1.15, bank=0.3, amp=0.95, f=15.0, bob=0.4)
+        for o in X['waves']:
+            vis(o, False)
+        # luggage riding the belt
+        bx0, bx1, by = A['belt_x0'], A['belt_x1'], A['belt_y']
+        for k, lr in enumerate(A['luggage']):
+            lr.scale = (1, 1, 1)
+            lr.location = P('A', wrap(bx0 + 0.5 * (tt - 81.35) + k * 0.85, bx0, bx1), by, 1.26 + 0.03 * abs(math.sin(tt * 7 + k)))
+            lr.rotation_euler = Euler((0, 0.06 * math.sin(tt * 6 + k), 0.1 * math.sin(tt * 3 + k)))
+
+    def c_cam(lt, t, d, u):
+        pos = P('A', 4.0, -8.8, 2.2)
+        aim = P('A', 4.0, 1.9, 2.0)
+        return pos, aim, 20.0
+
+    shot('cover_airport', 'A', 0.0, TOTAL / FPS, P('A', 4.0, -8.8, 2.2), P('A', 4.0, 1.9, 2.0),
+         P('A', 4.0, -8.8, 2.2), P('A', 4.0, 1.9, 2.0), lens=20, mood=os.environ.get('V2_COVER_MOOD', 'dusk'),
+         snow={'count': 0.30, 'wind': (0.6, 0.15), 'fall': 0.95, 'streak': 0.0},
+         enter=c_enter, upd=c_upd, cam=c_cam)
+    SHOTS[:] = [SHOTS[-1]]
+
