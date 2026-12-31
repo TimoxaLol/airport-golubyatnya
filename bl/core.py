@@ -420,11 +420,13 @@ def tex_mat(name, asset, scale=1.0, tint=None, rough=0.65, rough_mul=1.0, metal=
     mp.inputs['Rotation'].default_value = (0.0, 0.0, rotz)
     nt.links.new(coord, mp.inputs['Vector'])
     v = mp.outputs['Vector']
+    _fast = bool(os.environ.get('V2_TEXFAST'))
+    _proj = 'FLAT' if _fast else 'BOX'
     dim = tex_img(asset, 'diff')
     col_out = None
     if dim is not None:
         tx = nt.nodes.new('ShaderNodeTexImage'); tx.image = dim
-        tx.projection = 'BOX'; tx.projection_blend = proj_blend
+        tx.projection = _proj; tx.projection_blend = proj_blend
         nt.links.new(v, tx.inputs['Vector'])
         col_out = tx.outputs['Color']
         if tint is not None:
@@ -440,9 +442,9 @@ def tex_mat(name, asset, scale=1.0, tint=None, rough=0.65, rough_mul=1.0, metal=
     else:
         c = hx(tint) if isinstance(tint, str) else (tint or (0.8, 0.8, 0.8, 1.0))
         b.inputs['Base Color'].default_value = c if len(c) == 4 else tuple(c) + (1.0,)
-    rim = tex_img(asset, 'rough', True)
+    rim = None if _fast else tex_img(asset, 'rough', True)
     if rim is not None:
-        tr = nt.nodes.new('ShaderNodeTexImage'); tr.image = rim; tr.projection = 'BOX'; tr.projection_blend = proj_blend
+        tr = nt.nodes.new('ShaderNodeTexImage'); tr.image = rim; tr.projection = _proj; tr.projection_blend = proj_blend
         nt.links.new(v, tr.inputs['Vector'])
         mm = nt.nodes.new('ShaderNodeMath'); mm.operation = 'MULTIPLY'; mm.inputs[1].default_value = rough_mul
         mm.use_clamp = True
@@ -450,9 +452,9 @@ def tex_mat(name, asset, scale=1.0, tint=None, rough=0.65, rough_mul=1.0, metal=
         nt.links.new(mm.outputs['Value'], b.inputs['Roughness'])
     else:
         b.inputs['Roughness'].default_value = rough
-    nim = tex_img(asset, 'nor', True)
+    nim = None if _fast else tex_img(asset, 'nor', True)
     if nim is not None and nstr > 0:
-        tn = nt.nodes.new('ShaderNodeTexImage'); tn.image = nim; tn.projection = 'BOX'; tn.projection_blend = proj_blend
+        tn = nt.nodes.new('ShaderNodeTexImage'); tn.image = nim; tn.projection = _proj; tn.projection_blend = proj_blend
         nt.links.new(v, tn.inputs['Vector'])
         nm = nt.nodes.new('ShaderNodeNormalMap'); nm.inputs['Strength'].default_value = nstr
         nt.links.new(tn.outputs['Color'], nm.inputs['Color'])

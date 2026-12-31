@@ -23,9 +23,9 @@ def _mats():
             except Exception:
                 pass
         return m
-    _M['line'] = mk('holo_line', (0.05, 1.0, 0.36), 6.5, 1.0)
-    _M['fill'] = mk('holo_fill', (0.04, 0.9, 0.38), 1.3, 0.22)
-    _M['ring'] = mk('holo_ring', (0.06, 1.0, 0.40), 6.0, 1.0)
+    _M['line'] = mk('holo_line', (0.02, 0.95, 0.30), 3.4, 1.0)
+    _M['fill'] = mk('holo_fill', (0.02, 0.85, 0.30), 0.9, 0.24)
+    _M['ring'] = mk('holo_ring', (0.03, 0.95, 0.32), 3.2, 1.0)
     return _M
 
 def _finish(o):

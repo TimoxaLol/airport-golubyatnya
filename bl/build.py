@@ -73,8 +73,10 @@ except Exception as e:
 cy.use_denoising = True
 try:
     cy.denoiser = 'OPENIMAGEDENOISE'
-    cy.denoising_input_passes = 'RGB_ALBEDO_NORMAL'
-    cy.denoising_prefilter = 'FAST'
+    cy.denoising_input_passes = os.environ.get('V2_DENPASS', 'RGB_ALBEDO_NORMAL')
+    cy.denoising_prefilter = os.environ.get('V2_PREFILTER', 'FAST')
+    if os.environ.get('V2_DQ') and hasattr(cy, 'denoising_quality'):
+        cy.denoising_quality = os.environ['V2_DQ']
 except Exception as e:
     print('denoise', e)
 cy.max_bounces = args.bounces + 1; cy.diffuse_bounces = args.bounces; cy.glossy_bounces = 1; cy.transmission_bounces = 0
@@ -104,6 +106,14 @@ for lk in ('AgX - Punchy', 'AgX - Medium High Contrast', 'AgX - High Contrast', 
     except Exception as e:
         print('look fail', lk)
 sc.render.threads_mode = 'AUTO'
+# --- profiling / tuning switches (env) — no effect unless set
+if os.environ.get('V2_NODEN'):
+    cy.use_denoising = False
+if os.environ.get('V2_NOCOMP'):
+    sc.render.use_compositing = False
+if os.environ.get('V2_NOADAPT'):
+    cy.use_adaptive_sampling = False
+print('TUNE', 'den', cy.use_denoising, 'comp', sc.render.use_compositing, 'dof', not os.environ.get('V2_NODOF'), 'adapt', cy.use_adaptive_sampling, 'spp', cy.samples, 'thr', cy.adaptive_threshold)
 os.makedirs(args.out, exist_ok=True)
 
 def render_idx(idx, path):

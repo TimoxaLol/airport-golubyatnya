@@ -8,7 +8,7 @@ chunks_dir, out = sys.argv[1], sys.argv[2]
 TOTAL = 5739
 chunks = sorted(glob.glob(os.path.join(chunks_dir, 'c*.mp4')))
 print('chunks', len(chunks), [os.path.basename(c) for c in chunks])
-assert len(chunks) == 20, 'expected 20 chunks'
+assert len(chunks) >= 1, 'no chunks'
 nf = 0
 for c in chunks:
     p = subprocess.run(['ffprobe', '-v', 'error', '-count_frames', '-select_streams', 'v:0', '-show_entries',

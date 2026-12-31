@@ -49,7 +49,7 @@ jobs:
       - name: Plan
         id: plan
         run: |
-          read START END < <(python3 plan.py ${{ inputs.chunk }} 20)
+          read START END < <(python3 plan.py ${{ inputs.chunk }} 40)
           echo "start=$START" >> "$GITHUB_OUTPUT"
           echo "end=$END" >> "$GITHUB_OUTPUT"
           echo "rescuing chunk ${{ inputs.chunk }}: frames [$START, $END)"

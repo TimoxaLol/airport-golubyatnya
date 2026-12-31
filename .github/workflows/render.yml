@@ -1,4 +1,4 @@
-name: airport — QA + 20-way Cycles render + assemble + release
+name: airport v2 — QA + 40-way Cycles render + assemble + release
 
 on:
   workflow_dispatch:
@@ -63,7 +63,7 @@ jobs:
       fail-fast: false
       max-parallel: 20
       matrix:
-        chunk: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+        chunk: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39]
     steps:
       - uses: actions/checkout@v4
       - name: Cache Blender 4.2.9
@@ -94,10 +94,10 @@ jobs:
             echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           fi
           ffmpeg -version | head -1
-      - name: Plan chunk ${{ matrix.chunk }} / 20
+      - name: Plan chunk ${{ matrix.chunk }} / 40
         id: plan
         run: |
-          read START END < <(python3 plan.py ${{ matrix.chunk }} 20)
+          read START END < <(python3 plan.py ${{ matrix.chunk }} 40)
           echo "start=$START" >> "$GITHUB_OUTPUT"
           echo "end=$END" >> "$GITHUB_OUTPUT"
           echo "chunk ${{ matrix.chunk }}: frames [$START, $END) = $((END - START))"

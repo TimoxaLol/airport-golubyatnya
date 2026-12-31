@@ -139,9 +139,10 @@ class Snow:
 
 # ------------------------------------------------------------------ v2: camera DOF + compositor glow
 def set_dof(cam, pos, aim, lens, fstop=None, scale=1.0):
+    import os
     cd = cam.data
     try:
-        cd.dof.use_dof = True
+        cd.dof.use_dof = not os.environ.get('V2_NODOF')
         cd.dof.focus_distance = max(0.3, (Vector(aim) - Vector(pos)).length)
         cd.dof.aperture_blades = 7
         if fstop is None:
