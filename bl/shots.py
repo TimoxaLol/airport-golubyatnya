@@ -786,8 +786,8 @@ def s13_upd(lt, t, d, u):
         arm(g, 'L', -0.2, 0.24 + 1.4 * cheer_k); arm(g, 'R', -0.2, 0.24 + 1.4 * cheer_k)
 
 shot('s13_terminal_grows', 'A', 41.72, 45.98,
-     P('A', 2.9, -7.2, 1.9), P('A', 3.0, 5.6, 2.45), P('A', 2.9, -4.9, 2.0), P('A', 3.0, 5.6, 2.85),
-     lens=27, lens1=30, mood='blizzard', snow={'count': 0.72, 'wind': (3.4, 0.6), 'fall': 1.55, 'streak': 0.35},
+     P('A', 2.9, -10.4, 2.2), P('A', 3.0, 5.6, 2.5), P('A', 2.9, -8.8, 2.3), P('A', 3.0, 5.6, 3.35),
+     lens=26, lens1=25, mood='blizzard', snow={'count': 0.72, 'wind': (3.4, 0.6), 'fall': 1.55, 'streak': 0.35},
      enter=s13_enter, upd=s13_upd)
 
 # ---- interior E helpers
@@ -1287,8 +1287,8 @@ def s23_upd(lt, t, d, u):
     A['t_lights'][0].data.energy = 260; A['t_lights'][1].data.energy = 260
 
 shot('s23_airport_sign', 'A', 83.27, 85.24,
-     P('A', 1.9, -5.2, 4.5), P('A', 3.0, 2.0, 4.62), P('A', 2.2, -3.6, 4.62), P('A', 3.0, 2.0, 4.68),
-     lens=32, lens1=35, mood='night', snow={'count': 0.5, 'wind': (1.4, 0.3), 'fall': 1.2, 'streak': 0.12},
+     P('A', 1.6, -10.6, 3.9), P('A', 3.0, 2.0, 4.55), P('A', 2.15, -9.3, 4.15), P('A', 3.0, 2.0, 4.64),
+     lens=29, lens1=26, mood='night', snow={'count': 0.5, 'wind': (1.4, 0.3), 'fall': 1.2, 'streak': 0.12},
      enter=s23_enter, upd=s23_upd)
 
 # ---- S24 (85.24–91.15) Hooray! Styopa has built an airport out of grandpa's dovecote

@@ -1,0 +1,138 @@
+name: airport — QA + 20-way Cycles render + assemble + release
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'full = qa || render -> assemble; qa = QA only; render = render + assemble'
+        required: true
+        default: 'full'
+        type: choice
+        options: [full, qa, render]
+
+concurrency:
+  group: pipeline-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+env:
+  BL_KEY: blender-4.2.9-linux-x64-v2
+
+jobs:
+  qa:
+    if: github.event_name != 'workflow_dispatch' || inputs.mode != 'render'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cache Blender 4.2.9
+        id: bc
+        uses: actions/cache@v4
+        with:
+          path: /opt/blender
+          key: ${{ env.BL_KEY }}
+      - name: Install Blender 4.2.9 LTS
+        if: steps.bc.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL -o /tmp/blender.tar.xz https://download.blender.org/release/Blender4.2/blender-4.2.9-linux-x64.tar.xz
+          mkdir -p /opt/blender && tar -xJf /tmp/blender.tar.xz -C /opt/blender --strip-components=1
+      - name: Python deps
+        run: python3 -m pip install --quiet pillow
+      - name: QA preview stills (432x768, 4 samples)
+        run: |
+          mkdir -p preview
+          /opt/blender/blender -b --python bl/build.py -- --preview "1.0,3.6,7.5,11.0,13.2,18.2,22.5,28.5,31.5,35.8,40.0,43.8,44.4,45.5,46.5,49.5,55.6,58.0,63.2,64.9,67.5,73.0,77.6,81.0,84.7,86.0,88.5,92.6,94.6" --out preview --size 432x768 --samples 4 --thresh 0.3 --bounces 1 --jpeg 92 2>&1 | grep -E "FRAME|DONE|SHOTS|Error|Traceback|File " || true
+          python3 qa_sheet.py preview preview/qa_sheet.jpg
+          python3 pack_qa.py preview/caption_sheet.jpg
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa-sheet
+          path: |
+            preview/qa_sheet.jpg
+            preview/caption_sheet.jpg
+          retention-days: 5
+
+  render:
+    if: github.event_name != 'workflow_dispatch' || inputs.mode != 'qa'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        chunk: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cache Blender 4.2.9
+        id: bc
+        uses: actions/cache@v4
+        with:
+          path: /opt/blender
+          key: ${{ env.BL_KEY }}
+      - name: Install Blender 4.2.9 LTS
+        if: steps.bc.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL -o /tmp/blender.tar.xz https://download.blender.org/release/Blender4.2/blender-4.2.9-linux-x64.tar.xz
+          mkdir -p /opt/blender && tar -xJf /tmp/blender.tar.xz -C /opt/blender --strip-components=1
+      - name: Python deps
+        run: python3 -m pip install --quiet pillow
+      - name: Plan chunk ${{ matrix.chunk }} / 20
+        id: plan
+        run: |
+          read START END < <(python3 plan.py ${{ matrix.chunk }} 20)
+          echo "start=$START" >> "$GITHUB_OUTPUT"
+          echo "end=$END" >> "$GITHUB_OUTPUT"
+          echo "chunk ${{ matrix.chunk }}: frames [$START, $END) = $((END - START))"
+      - name: Render frames (Cycles CPU, 1080x1920, 60fps, 3 spp + OIDN)
+        run: |
+          mkdir -p frames
+          /opt/blender/blender -b --python bl/build.py -- --range "${{ steps.plan.outputs.start }}:${{ steps.plan.outputs.end }}" --out frames --size 1080x1920 --samples 3 --thresh 0.5 --bounces 0 --jpeg 95 2>&1 | grep -E "FRAME|DONE|SHOTS|Error|Traceback|File " || true
+          ls frames | wc -l
+      - name: Captions overlay (Montserrat Black, word-synced)
+        run: python3 overlay.py dir frames ${{ steps.plan.outputs.start }} ${{ steps.plan.outputs.end }}
+      - name: Encode chunk (2-pass x264 High slow, 7800k, 60 fps)
+        run: |
+          C=$(printf 'c%02d' ${{ matrix.chunk }})
+          N=$(( ${{ steps.plan.outputs.end }} - ${{ steps.plan.outputs.start }} ))
+          COMMON="-framerate 60 -start_number ${{ steps.plan.outputs.start }} -i frames/f_%06d.jpg -frames:v $N -c:v libx264 -preset slow -profile:v high -level 4.2 -pix_fmt yuv420p -b:v 7800k -maxrate 14000k -bufsize 16000k -g 120 -bf 2 -x264-params keyint=120:min-keyint=60:ref=4:aq-mode=3 -r 60 -an"
+          ffmpeg -y -v error $COMMON -pass 1 -passlogfile /tmp/p_$C -f null /dev/null
+          ffmpeg -y -v error $COMMON -pass 2 -passlogfile /tmp/p_$C -movflags +faststart "$C.mp4"
+          ls -la "$C.mp4"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chunk-${{ matrix.chunk }}
+          path: c*.mp4
+          retention-days: 3
+
+  assemble:
+    needs: [render]
+    if: always() && needs.render.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Python deps
+        run: python3 -m pip install --quiet pillow
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: chunk-*
+          path: chunks
+          merge-multiple: true
+      - name: Assemble final MP4 + QA + contact sheet
+        run: python3 assemble.py chunks airport_final.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: airport-final
+          path: |
+            airport_final.mp4
+            checks/final_contact_sheet.jpg
+          retention-days: 7
+      - name: Publish to rolling GitHub Release "latest"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view latest -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create latest -R "$GITHUB_REPOSITORY" --prerelease --title "Latest render" --notes "Auto-published by the pipeline workflow."
+          gh release upload latest -R "$GITHUB_REPOSITORY" airport_final.mp4 checks/final_contact_sheet.jpg --clobber
