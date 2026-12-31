@@ -1,0 +1,10 @@
+__pycache__/
+sfx/
+*.blend
+*.mp4
+*.m4a
+/tmp/
+frames/
+chunks/
+checks/
+preview/
