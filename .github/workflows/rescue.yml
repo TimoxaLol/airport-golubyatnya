@@ -1,0 +1,60 @@
+name: rescue — single chunk (fallback for failed matrix jobs)
+on:
+  workflow_dispatch:
+    inputs:
+      chunk: {required: true, type: string}
+permissions:
+  contents: read
+concurrency:
+  group: rescue-${{ inputs.chunk }}
+  cancel-in-progress: false
+env:
+  BL_KEY: blender-4.2.9-linux-x64-v2
+jobs:
+  one:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cache Blender 4.2.9
+        id: bc
+        uses: actions/cache@v4
+        with:
+          path: /opt/blender
+          key: ${{ env.BL_KEY }}
+      - name: Install Blender 4.2.9 LTS
+        if: steps.bc.outputs.cache-hit != 'true'
+        run: |
+          for i in 1 2 3 4 5; do
+            curl -fsSL --retry 5 --retry-delay 3 -C - -o /tmp/blender.tar.xz https://download.blender.org/release/Blender4.2/blender-4.2.9-linux-x64.tar.xz && break || sleep 4
+          done
+          mkdir -p /opt/blender && tar -xJf /tmp/blender.tar.xz -C /opt/blender --strip-components=1
+      - name: Python deps
+        run: python3 -m pip install --quiet pillow
+      - name: Plan
+        id: plan
+        run: |
+          read START END < <(python3 plan.py ${{ inputs.chunk }} 20)
+          echo "start=$START" >> "$GITHUB_OUTPUT"
+          echo "end=$END" >> "$GITHUB_OUTPUT"
+          echo "rescuing chunk ${{ inputs.chunk }}: frames [$START, $END)"
+      - name: Render frames
+        run: |
+          mkdir -p frames
+          /opt/blender/blender -b --python bl/build.py -- --range "${{ steps.plan.outputs.start }}:${{ steps.plan.outputs.end }}" --out frames --size 1080x1920 --samples 3 --thresh 0.5 --bounces 0 --jpeg 95 2>&1 | grep -E "FRAME|DONE|SHOTS|Error|Traceback|File " || true
+          ls frames | wc -l
+      - name: Captions overlay
+        run: python3 overlay.py dir frames ${{ steps.plan.outputs.start }} ${{ steps.plan.outputs.end }}
+      - name: Encode chunk
+        run: |
+          C=$(printf 'c%02d' ${{ inputs.chunk }})
+          N=$(( ${{ steps.plan.outputs.end }} - ${{ steps.plan.outputs.start }} ))
+          COMMON="-framerate 60 -start_number ${{ steps.plan.outputs.start }} -i frames/f_%06d.jpg -frames:v $N -c:v libx264 -preset slow -profile:v high -level 4.2 -pix_fmt yuv420p -b:v 7800k -maxrate 14000k -bufsize 16000k -g 120 -bf 2 -x264-params keyint=120:min-keyint=60:ref=4:aq-mode=3 -r 60 -an"
+          ffmpeg -y -v error $COMMON -pass 1 -passlogfile /tmp/p_$C -f null /dev/null
+          ffmpeg -y -v error $COMMON -pass 2 -passlogfile /tmp/p_$C -movflags +faststart "$C.mp4"
+          ls -la "$C.mp4"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chunk-${{ inputs.chunk }}
+          path: c*.mp4
+          retention-days: 3
