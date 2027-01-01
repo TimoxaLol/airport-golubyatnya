@@ -345,7 +345,7 @@ def _seat_r(z):
 def make_grandma_seated(name, coll, loc=(0, 0, 0), rotz=0.0, coat='#2f8a9e', scarf='#f0b040', mitten='#ffd040',
                         glasses=False, scale=0.488, hair='#f3e2c2', smile=2, brow='#8a4a2a', eye_col='#3f78d0', skin='#fbc3a6',
                         band='#2b5a86', hood_dot='#fff6ee', head_yaw=0.0, head_tilt=0.0, kx=1.06, lap=False, boots='#6e4436',
-                        bow=True, eye_k=0.84, band_dots=('#fff6e2', '#e8504a', '#ffd35a'), dot_scale=2.8, orn_r=0.17):
+                        bow=True, eye_k=0.84, band_dots=('#fff6e2', '#e8504a', '#ffd35a'), dot_scale=2.8, dot_r=0.17):
     """Seated granny for the bench scene: draped A-line felt coat, folk ornament band + fluffy fur hem, dark valenki,
     puffy fur ruff, curly fringe under a snug polka-dot headscarf tied with a bow, big-eyed oval face on a rotatable head pivot."""
     root = empty(name, loc, (0, 0, rotz), coll=coll)
