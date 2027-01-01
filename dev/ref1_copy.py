@@ -72,10 +72,10 @@ tc = nt.nodes.new('ShaderNodeTexCoord'); sep = nt.nodes.new('ShaderNodeSeparateX
 ramp = nt.nodes.new('ShaderNodeValToRGB')
 nt.links.new(tc.outputs['Generated'], sep.inputs['Vector']); nt.links.new(sep.outputs['Z'], mr.inputs['Value'])
 mr.inputs['From Min'].default_value = 0.0; mr.inputs['From Max'].default_value = 0.36; nt.links.new(mr.outputs['Result'], ramp.inputs['Fac'])
-cr = ramp.color_ramp; cr.elements[0].position = 0.0; cr.elements[0].color = hx('#c793b4')
-cr.elements[1].position = 1.0; cr.elements[1].color = hx('#9d87c2')
-e = cr.elements.new(0.55); e.color = hx('#b28eb9')
-nt.links.new(ramp.outputs['Color'], bg.inputs['Color']); bg.inputs['Strength'].default_value = 1.12
+cr = ramp.color_ramp; cr.elements[0].position = 0.0; cr.elements[0].color = hx('#d49ab8')
+cr.elements[1].position = 1.0; cr.elements[1].color = hx('#9f86c6')
+e = cr.elements.new(0.55); e.color = hx('#bd93bd')
+nt.links.new(ramp.outputs['Color'], bg.inputs['Color']); bg.inputs['Strength'].default_value = 1.18
 
 # ------------------------------------------------------------------ lights (warm key from upper-left-front, violet sky fill, warm window spill)
 def sun(name, direction, energy, color, angle_deg=6.0, shadow=True):
@@ -83,9 +83,9 @@ def sun(name, direction, energy, color, angle_deg=6.0, shadow=True):
     o = bpy.data.objects.new(name, ld); sc.collection.objects.link(o)
     o.rotation_euler = Vector(direction).normalized().to_track_quat('-Z', 'Y').to_euler()
     return o
-sun('key', (0.58, 0.26, -0.74), 4.4, '#fff0dc', 5.5, True)        # warm key: shadows fall to the right-back
-sun('fill', (-0.22, 0.80, -0.50), 0.55, '#ffd8d2', 28.0, False)    # soft warm front fill
-sun('cool', (-0.45, 0.35, -0.80), 0.32, '#b8a6ff', 36.0, False)    # violet sky fill
+sun('key', (0.58, 0.26, -0.74), 4.7, '#fff1dc', 5.0, True)        # warm key: shadows fall to the right-back
+sun('fill', (-0.22, 0.80, -0.50), 0.42, '#ffd8d2', 28.0, False)    # soft warm front fill
+sun('cool', (-0.45, 0.35, -0.80), 0.22, '#b6a4ff', 36.0, False)    # violet sky fill
 
 def point_light(name, loc, energy, color, radius=0.4):
     ld = bpy.data.lights.new(name, 'POINT'); ld.energy = energy; ld.color = hx(color)[:3]; ld.shadow_soft_size = radius
@@ -97,27 +97,27 @@ point_light('winspill', (-1.0, -0.75, 1.45), 26.0, '#ffb866', 0.55)
 coll = bpy.data.collections.new('scene'); sc.collection.children.link(coll)
 ccoll = bpy.data.collections.new('chars'); sc.collection.children.link(ccoll)
 TN = C.TEX_NORM
-SNOW_BRIGHT = tex_mat('snow_ref', 'snow_02', scale=2.3, tint='#fbeef4', rough=0.74, rough_mul=0.80, nstr=0.055, value=2.75, space='world')
-SNOW_ROOF = tex_mat('snow_roof', 'snow_02', scale=1.6, tint='#fdf6f8', rough=0.70, rough_mul=0.80, nstr=0.07, value=2.95, space='world')
-LOG_BLUE = tex_mat('log_blue_ref', 'wood_table_worn', scale=1.6, tint='#2c4ea6', rough=0.46, rough_mul=0.86, nstr=0.75, space='world', value=2.35, norm=TN.get('wood_table_worn', 1.0), tint_sat=1.20)
-LOG_BLUE2 = tex_mat('log_blue_ref2', 'wood_table_worn', scale=1.7, tint='#27469a', rough=0.44, rough_mul=0.86, nstr=0.75, space='world', value=2.2, norm=TN.get('wood_table_worn', 1.0), tint_sat=1.15)
-LOG_END = tex_mat('log_end', 'wood_table_worn', scale=2.4, tint='#7390c8', rough=0.50, rough_mul=0.86, nstr=0.4, space='world', value=2.45, norm=TN.get('wood_table_worn', 1.0), tint_sat=1.1)
-LOG_END2 = mat('log_end_c', '#5a78b8', 0.55, spec=0.35)
+SNOW_BRIGHT = tex_mat('snow_ref', 'snow_02', scale=1.9, tint='#fff1f3', rough=0.74, rough_mul=0.80, nstr=0.05, value=2.95, space='world')
+SNOW_ROOF = tex_mat('snow_roof', 'snow_02', scale=1.4, tint='#fff7fa', rough=0.70, rough_mul=0.80, nstr=0.06, value=3.05, space='world')
+LOG_BLUE = tex_mat('log_blue_ref', 'wood_table_worn', scale=1.6, tint='#213c8c', rough=0.50, rough_mul=0.86, nstr=0.75, space='world', value=2.05, norm=TN.get('wood_table_worn', 1.0), tint_sat=1.20)
+LOG_BLUE2 = tex_mat('log_blue_ref2', 'wood_table_worn', scale=1.7, tint='#1d3680', rough=0.48, rough_mul=0.86, nstr=0.75, space='world', value=1.95, norm=TN.get('wood_table_worn', 1.0), tint_sat=1.15)
+LOG_END = tex_mat('log_end', 'wood_table_worn', scale=2.4, tint='#5878bc', rough=0.52, rough_mul=0.86, nstr=0.4, space='world', value=2.15, norm=TN.get('wood_table_worn', 1.0), tint_sat=1.1)
+LOG_END2 = mat('log_end_c', '#3f5fa0', 0.55, spec=0.35)
 LOG_SIDE = tex_mat('log_side', 'wood_table_worn', scale=1.6, tint='#223a7c', rough=0.55, rough_mul=0.86, nstr=0.75, space='world', value=1.75, norm=TN.get('wood_table_worn', 1.0), tint_sat=1.1)
-GABLE_OR = tex_mat('gable_ref', 'wood_plank_wall', scale=1.55, tint='#e07c3c', rough=0.62, rough_mul=0.95, nstr=0.35, space='world', rotz=0.0, value=2.55, norm=TN.get('wood_plank_wall', 0.6), tint_sat=1.10)
-WHITE = mat('white_ref', '#f7efe3', 0.42, coat=0.2, spec=0.45)
+GABLE_OR = tex_mat('gable_ref', 'wood_plank_wall', scale=2.6, tint='#c05822', rough=0.62, rough_mul=0.95, nstr=0.55, space='world', rotz=math.pi / 2, value=2.35, norm=TN.get('wood_plank_wall', 1.0), tint_sat=1.12)
+WHITE = mat('white_ref', '#f4ebdd', 0.45, coat=0.15, spec=0.42)
 WHITE2 = mat('white_ref2', '#f2e8dc', 0.5, spec=0.4)
 PALE = mat('pale_blue', '#d5dcea', 0.5, spec=0.35)
 RED_TRIM = mat('red_trim', '#8f3b26', 0.6, spec=0.3)
-DOOR_W = tex_mat('door_ref', 'wood_plank_wall', scale=2.3, tint='#a8441f', rough=0.55, rough_mul=0.9, nstr=0.8, space='world', rotz=0.0, value=2.45, norm=TN.get('wood_plank_wall', 1.0), tint_sat=1.08)
+DOOR_W = tex_mat('door_ref', 'wood_plank_wall', scale=2.6, tint='#9a3d1c', rough=0.58, rough_mul=0.9, nstr=0.9, space='world', rotz=math.pi / 2, value=2.15, norm=TN.get('wood_plank_wall', 1.0), tint_sat=1.08)
 BENCH_W = tex_mat('bench_ref', 'wood_table_worn', scale=2.4, tint='#b24e20', rough=0.48, rough_mul=0.82, nstr=0.45, space='world', value=2.55, norm=TN.get('wood_table_worn', 1.0), tint_sat=1.05)
 BENCH_W2 = tex_mat('bench_ref2', 'wood_table_worn', scale=2.4, tint='#8c3a18', rough=0.5, rough_mul=0.82, nstr=0.45, space='world', value=2.25, norm=TN.get('wood_table_worn', 1.0))
 BRICK = tex_mat('brick_ref', 'red_bricks_04', scale=3.6, tint='#e6542c', rough=0.68, rough_mul=0.9, nstr=0.55, space='world', rotz=0.0, value=2.7, norm=TN.get('red_bricks_04', 0.7), tint_sat=1.1)
-WIN_GLOW = mat('win_glow', '#ffd9a8', 0.4, emit='#ffbe78', es=1.75)
-WIN_CORE = mat('win_core', '#fff0d8', 0.4, emit='#ffe2b0', es=2.55)
-CURTAIN = mat('curtain', '#fbeadb', 0.8, emit='#ffd9b0', es=0.45)
-BULB = mat('bulb_ref', '#fff3d0', 0.3, emit='#ffedc0', es=22.0)
-ATTIC_BG = mat('attic_bg', '#8c4620', 0.8)
+WIN_GLOW = mat('win_glow', '#ffd9a8', 0.4, emit='#ffbf72', es=1.25)
+WIN_CORE = mat('win_core', '#fff0d8', 0.4, emit='#ffdc9c', es=1.75)
+CURTAIN = mat('curtain', '#fbeadb', 0.8, emit='#ffd09a', es=0.28)
+BULB = mat('bulb_ref', '#fff3d0', 0.3, emit='#ffe6a8', es=15.0)
+ATTIC_BG = mat('attic_bg', '#7a3a18', 0.85)
 TERRA = mat('terra', '#cf5a2c', 0.7)
 LEAF = mat('leaf_ref', '#2f8a4a', 0.8)
 FLOWER = mat('flower_ref', '#f43a46', 0.55, coat=0.2)
@@ -133,7 +133,6 @@ go = bpy.data.objects.new('ground', gm); coll.objects.link(go)
 # low drifts pushed against the house wall and at the fence
 for (x, y, sx, sy, sz) in [(-2.9, -0.42, 1.0, 0.34, 0.20), (-1.7, -0.44, 1.0, 0.34, 0.20), (-0.5, -0.44, 0.9, 0.34, 0.22), (0.55, -0.44, 0.5, 0.34, 0.18)]:
     add('drift', 'sphere', (x, y, 0.02), scale=(sx, sy, sz), material=SNOW_BRIGHT, coll=coll)
-add('drift_fg', 'sphere', (0.2, -7.35, -0.10), scale=(2.4, 0.55, 0.16), material=SNOW_BRIGHT, coll=coll)
 
 # ================================================================== IZBA (all numbers from measured reference pixels)
 WALL_TOP = 2.57
@@ -149,7 +148,7 @@ for i, z in enumerate(COURSES):
 X_END = 0.30
 for i, z in enumerate(COURSES):
     dx = 0.014 if i % 2 else -0.010
-    add('log_end', 'cyl', (X_END + dx, -0.255, z + 0.012), rot=(math.pi / 2, 0, 0), scale=(LOG_R * 1.02, LOG_R * 1.02, 0.165), material=LOG_END, coll=coll)
+    add('log_end', 'cyl', (X_END + dx, -0.255, z + 0.012), rot=(math.pi / 2, 0, 0), scale=(LOG_R * 0.95, LOG_R * 0.95, 0.165), material=LOG_END, coll=coll)
     add('log_end_c', 'cyl', (X_END + dx, -0.423, z + 0.012), rot=(math.pi / 2, 0, 0), scale=(LOG_R * 0.58, LOG_R * 0.58, 0.006), material=LOG_END2, coll=coll)
 SIDE_YAW = 0.36; sdx, sdy = math.sin(SIDE_YAW), math.cos(SIDE_YAW)
 for i, z in enumerate(COURSES):
@@ -160,7 +159,7 @@ for i, z in enumerate(COURSES):
 # ---- roof snow band (thick soft slab), red fascia under the right eave, rounded ridge
 X_APEX = -2.569; Z_APEX = 4.318; SLOPE = 0.559; XE_R = 0.932; XE_L = -3.9
 Z_EAVE_R = Z_APEX - SLOPE * (XE_R - X_APEX)
-Y_BAND = -0.42; BAND_D = 0.48; BAND_T = 0.165
+Y_BAND = -0.42; BAND_D = 0.48; BAND_T = 0.112
 def add_barge(sgn, x_end):
     x0, z0 = X_APEX, Z_APEX
     x1 = x_end; z1 = Z_APEX - SLOPE * (x1 - X_APEX)
@@ -174,7 +173,7 @@ def add_barge(sgn, x_end):
 add_barge(1, XE_R)
 add_barge(-1, XE_L)
 # rounded ridge roll running front-to-back over the slab
-rr = add('ridge_snow', 'cyl', (X_APEX, 3.08, Z_APEX - 0.115), rot=(math.pi / 2, 0, 0), scale=(0.175, 0.175, 3.98), material=SNOW_ROOF, coll=coll)
+rr = add('ridge_snow', 'cyl', (X_APEX, 3.08, Z_APEX - 0.118), rot=(math.pi / 2, 0, 0), scale=(0.135, 0.135, 3.98), material=SNOW_ROOF, coll=coll)
 m = rr.modifiers.new('bev', 'BEVEL'); m.width = 0.05; m.segments = 3
 # red fascia board under the right slope (visible below the snow tip)
 rf = add('fascia', 'box', (0.60, Y_BAND + 0.36, Z_APEX - SLOPE * (0.60 - X_APEX) - 0.36), rot=(0, math.atan2(SLOPE, 1.0), 0), scale=(0.42, BAND_D - 0.04, 0.075), material=RED_TRIM, coll=coll)
@@ -194,13 +193,13 @@ m = cs.modifiers.new('bev', 'BEVEL'); m.width = 0.035; m.segments = 4
 
 # ---- attic wheel window (white ring, 8 spokes, hub on darker orange recess)
 ax, az = -2.293, 3.284
-add('attic_disc', 'cyl', (ax, -0.262, az), rot=(math.pi / 2, 0, 0), scale=(0.340, 0.340, 0.020), material=ATTIC_BG, coll=coll)
-ring = add('attic_ring', 'torus', (ax, -0.295, az), rot=(math.pi / 2, 0, 0), scale=(0.335, 0.335, 0.34), material=WHITE, coll=coll)
-ring.data = torus_mesh(R=1.0, r=0.17)
+add('attic_disc', 'cyl', (ax, -0.262, az), rot=(math.pi / 2, 0, 0), scale=(0.315, 0.315, 0.020), material=ATTIC_BG, coll=coll)
+ring = add('attic_ring', 'torus', (ax, -0.292, az), rot=(math.pi / 2, 0, 0), scale=(0.312, 0.312, 0.30), material=WHITE, coll=coll)
+ring.data = torus_mesh(R=1.0, r=0.13)
 for k in range(8):
-    a = k * math.pi / 4 + math.pi / 2
-    add('attic_spoke', 'box', (ax + math.cos(a) * 0.185, -0.285, az + math.sin(a) * 0.185), rot=(0, math.pi / 2 - a, 0), scale=(0.026, 0.030, 0.125), material=WHITE, coll=coll)
-add('attic_hub', 'sphere', (ax, -0.300, az), scale=(0.070, 0.035, 0.070), material=WHITE, coll=coll)
+    a = k * math.pi / 4
+    add('attic_spoke', 'box', (ax + math.cos(a) * 0.160, -0.282, az + math.sin(a) * 0.160), rot=(0, math.pi / 2 - a, 0), scale=(0.020, 0.025, 0.110), material=WHITE, coll=coll)
+add('attic_hub', 'sphere', (ax, -0.296, az), scale=(0.058, 0.032, 0.058), material=WHITE, coll=coll)
 
 # ---- main window (warm glow, sheer curtains, mullions, carved white frame, kokoshnik fan, geranium pots)
 wx = -1.00; wz = 1.53; ww = 0.90; wh = 1.085
@@ -223,18 +222,18 @@ for k in range(7):
     add('apron_bead', 'sphere', (wx - 0.36 + 0.12 * k, -0.30, wz - wh / 2 - 0.215), scale=(0.032, 0.030, 0.032), material=WHITE, coll=coll)
 # kokoshnik fan arch (pale panel, radiating white ribs, bead row, blue ball)
 kz = wz + wh / 2 + 0.045
-add('kok_panel', 'cyl', (wx, -0.235, kz + 0.085), rot=(math.pi / 2, 0, 0), scale=(0.255, 0.255, 0.020), material=PALE, coll=coll)
+add('kok_panel', 'cyl', (wx, -0.235, kz + 0.105), rot=(math.pi / 2, 0, 0), scale=(0.300, 0.300, 0.020), material=PALE, coll=coll)
 a0, a1 = math.radians(18), math.radians(162)
 for k in range(11):
     a = a0 + (a1 - a0) * k / 10.0
-    add('arch_rib', 'box', (wx + 0.165 * math.cos(a), -0.262, kz + 0.085 + 0.165 * math.sin(a)), rot=(0, math.pi / 2 - a, 0), scale=(0.030, 0.030, 0.150), material=WHITE, coll=coll)
-    bx = wx + 0.315 * math.cos(a); bz = kz + 0.085 + 0.315 * math.sin(a)
-    add('arch_bead', 'sphere', (bx, -0.268, bz), scale=(0.040, 0.040, 0.040), material=WHITE, coll=coll)
-    bx2 = wx + 0.225 * math.cos(a + 0.07); bz2 = kz + 0.085 + 0.225 * math.sin(a + 0.07)
-    add('arch_bead2', 'sphere', (bx2, -0.275, bz2), scale=(0.026, 0.026, 0.026), material=WHITE, coll=coll)
+    add('arch_rib', 'box', (wx + 0.195 * math.cos(a), -0.262, kz + 0.105 + 0.195 * math.sin(a)), rot=(0, math.pi / 2 - a, 0), scale=(0.032, 0.030, 0.185), material=WHITE, coll=coll)
+    bx = wx + 0.375 * math.cos(a); bz = kz + 0.105 + 0.375 * math.sin(a)
+    add('arch_bead', 'sphere', (bx, -0.268, bz), scale=(0.047, 0.044, 0.047), material=WHITE, coll=coll)
+    bx2 = wx + 0.268 * math.cos(a + 0.07); bz2 = kz + 0.105 + 0.268 * math.sin(a + 0.07)
+    add('arch_bead2', 'sphere', (bx2, -0.275, bz2), scale=(0.030, 0.030, 0.030), material=WHITE, coll=coll)
 for sx in (-1, 1):
-    add('arch_side', 'box', (wx + sx * 0.42, -0.255, kz + 0.06), scale=(0.085, 0.08, 0.13), material=WHITE, coll=coll)
-add('arch_ball', 'sphere', (wx + 0.01, -0.31, kz + 0.07), scale=(0.068, 0.060, 0.068), material=BALL_B, coll=coll)
+    add('arch_side', 'box', (wx + sx * 0.46, -0.255, kz + 0.07), scale=(0.085, 0.08, 0.14), material=WHITE, coll=coll)
+add('arch_ball', 'sphere', (wx + 0.01, -0.31, kz + 0.085), scale=(0.072, 0.062, 0.072), material=BALL_B, coll=coll)
 # geranium pots on the sill
 for dxp in (-0.25, 0.12):
     fx = wx + dxp; fz = wz - wh / 2 - 0.03
@@ -270,7 +269,7 @@ NB = 15
 for k in range(NB):
     bx = -3.45 + (0.045 + 3.45) * k / (NB - 1.0)
     bz = 2.415 + 0.012 * math.sin(k * 0.8)
-    add('bulb', 'sphere', (bx, -0.335, bz), scale=(0.031, 0.026, 0.035), material=BULB, coll=coll)
+    add('bulb', 'sphere', (bx, -0.335, bz), scale=(0.028, 0.024, 0.032), material=BULB, coll=coll)
     BULBS.append((bx, -0.40, bz))
 icicles(coll, None, (0.10, -0.445, 2.52), (0.86, -0.445, 2.29), 17, r=0.026, h=0.40, seed=5)
 icicles(coll, None, (0.86, -0.445, 2.29), (0.95, -0.445, 2.27), 3, r=0.020, h=0.18, seed=8)
@@ -343,10 +342,10 @@ def bush(cx, cy, cz, s, seed):
 bush(0.52, fy - 0.05, 1.16, 1.05, 3)
 # right fence in front of the small far granny
 for k in range(6):
-    px_ = 1.74 + k * 0.085
-    add('picketR', 'box', (px_, -4.62, 0.55), scale=(0.055, 0.040, 0.28), material=BENCH_W, coll=coll)
-    add('psnowR', 'sphere', (px_, -4.62, 0.855), scale=(0.050, 0.042, 0.032), material=SNOW_BRIGHT, coll=coll)
-add('fence_railR', 'box', (1.96, -4.58, 0.70), scale=(0.32, 0.035, 0.045), material=BENCH_W2, coll=coll)
+    px_ = 1.70 + k * 0.086
+    add('picketR', 'box', (px_, -4.62, 0.55), scale=(0.056, 0.040, 0.28), material=BENCH_W, coll=coll)
+    add('psnowR', 'sphere', (px_, -4.62, 0.855), scale=(0.052, 0.042, 0.032), material=SNOW_BRIGHT, coll=coll)
+add('fence_railR', 'box', (1.93, -4.58, 0.70), scale=(0.32, 0.035, 0.045), material=BENCH_W2, coll=coll)
 
 log('bench+fences done')
 # ================================================================== FIRS: lacy snow-laden firs + pink distance haze
@@ -374,58 +373,9 @@ def _uv_sphere(seg, rings):
     return vs, fs
 _US = _uv_sphere(7, 4)
 
-def fir_lacy(variant, lite=False):
-    """Snow-laden lacy fir (height ~5.35): dark drooping branch pads + white snow pads tier by tier, thin spire with snow."""
+def _fir_tiers(variant, lite):
+    """Shared lacy fir builder: drooping branch pads + snow pads tier by tier, thin spire."""
     rng = random.Random(400 + variant * 29); vs = []; fs = []; mi = []
-    if lite:
-        return fir_lite(variant)
-    us_vs, us_fs = _US
-    def push(mat_i, a, dist, z, sx, sy, sz, droop, roll=0.0):
-        base = len(vs); ca, sa = math.cos(a), math.sin(a); cd, sd = math.cos(droop), math.sin(droop)
-        cr, sr = math.cos(roll), math.sin(roll)
-        ox, oy = ca * dist, sa * dist
-        for (x, y, zz) in us_vs:
-            x1 = x * sx; y1 = y * sy; z1 = zz * sz
-            y2 = y1 * cr - z1 * sr; z2 = y1 * sr + z1 * cr          # roll about radial axis
-            x3 = x1 * cd + z2 * sd; z3 = -x1 * sd + z2 * cd          # droop: outer end goes down
-            X = ox + x3 * ca - y2 * sa; Y = oy + x3 * sa + y2 * ca
-            vs.append((X, Y, z + z3))
-        for f in us_fs:
-            fs.append(tuple(base + k for k in f)); mi.append(mat_i)
-    # trunk
-    push(2, 0.0, 0.0, 0.9, 0.13, 0.13, 1.0, 0.0)
-    N = 21
-    for k in range(N):
-        u = k / (N - 1.0)
-        z_k = 0.72 + 4.02 * (u ** 0.94)
-        r_k = (1.30 * ((1.0 - u) ** 0.92) + 0.05) * (0.93 + 0.07 * math.sin(k * 2.3 + variant * 1.7))
-        nb = 8 if r_k > 0.50 else 6
-        off = k * 0.61 + rng.uniform(-0.25, 0.25)
-        push(0, 0.0, 0.0, z_k - 0.06, r_k * 0.66, r_k * 0.66, 0.16 * r_k + 0.10, 0.0)   # core
-        for j in range(nb):
-            a = 2 * math.pi * j / nb + off + rng.uniform(-0.12, 0.12)
-            L = r_k * rng.uniform(0.86, 1.14)
-            droop = rng.uniform(0.34, 0.52)
-            roll = rng.uniform(-0.25, 0.25)
-            push(0, a, 0.50 * L, z_k, 0.56 * L, 0.20 * L + 0.05, 0.075 * L + 0.05, droop, roll)                 # green pad
-            push(1, a, 0.47 * L, z_k + 0.050 + 0.030 * L, 0.50 * L, 0.155 * L + 0.035, 0.060 * L + 0.035, droop, roll)   # snow pad
-            if rng.random() < 0.75:
-                push(0, a + 0.06, 0.94 * L, z_k - 0.90 * L * math.sin(droop) - 0.01, 0.22 * L, 0.08 * L + 0.025, 0.05 * L + 0.03, droop * 1.15, roll)  # drooping tip
-            if rng.random() < 0.45:
-                push(1, a - 0.05, 0.80 * L, z_k - 0.70 * L * math.sin(droop) + 0.085, 0.17 * L, 0.06 * L + 0.02, 0.045 * L + 0.025, droop, roll)   # snow lump on tip
-    # spire
-    push(0, 0.0, 0.0, 5.02, 0.085, 0.085, 0.26, 0.0)
-    push(1, 0.0, 0.0, 5.20, 0.060, 0.060, 0.19, 0.0)
-    push(0, 0.0, 0.0, 4.86, 0.16, 0.16, 0.12, 0.0)
-    me = bpy.data.meshes.new('firl_%d' % variant); me.from_pydata(vs, [], fs); me.update()
-    me.materials.append(None); me.materials.append(None); me.materials.append(None)
-    for p, m_ in zip(me.polygons, mi):
-        p.material_index = m_; p.use_smooth = True
-    return me
-
-def fir_lite(variant):
-    """Cheap fir for mid/far rows: fewer tiers, single pad per branch, no tip details."""
-    rng = random.Random(700 + variant * 31); vs = []; fs = []; mi = []
     us_vs, us_fs = _US
     def push(mat_i, a, dist, z, sx, sy, sz, droop, roll=0.0):
         base = len(vs); ca, sa = math.cos(a), math.sin(a); cd, sd = math.cos(droop), math.sin(droop)
@@ -439,24 +389,30 @@ def fir_lite(variant):
             vs.append((X, Y, z + z3))
         for f in us_fs:
             fs.append(tuple(base + k for k in f)); mi.append(mat_i)
-    push(2, 0.0, 0.0, 0.9, 0.13, 0.13, 1.0, 0.0)
-    N = 9
+    push(2, 0.0, 0.0, 0.9, 0.12, 0.12, 1.0, 0.0)
+    N = 13 if lite else 26
     for k in range(N):
         u = k / (N - 1.0)
-        z_k = 0.80 + 3.85 * (u ** 0.94)
-        r_k = (1.30 * ((1.0 - u) ** 0.92) + 0.06) * (0.93 + 0.07 * math.sin(k * 2.3 + variant * 1.7))
-        nb = 6 if r_k > 0.45 else 5
-        off = k * 0.61 + rng.uniform(-0.25, 0.25)
-        push(0, 0.0, 0.0, z_k - 0.06, r_k * 0.66, r_k * 0.66, 0.16 * r_k + 0.10, 0.0)
+        z_k = 0.62 + 4.22 * (u ** 0.95)
+        r_k = (1.44 * ((1.0 - u) ** 0.88) + 0.035) * (0.94 + 0.06 * math.sin(k * 2.1 + variant * 1.7))
+        nb = (6 if r_k > 0.48 else 5) if lite else (10 if r_k > 0.55 else 7)
+        off = k * 0.57 + rng.uniform(-0.22, 0.22)
+        push(0, 0.0, 0.0, z_k - 0.04, r_k * 0.58, r_k * 0.58, 0.14 * r_k + 0.09, 0.0)
         for j in range(nb):
-            a = 2 * math.pi * j / nb + off + rng.uniform(-0.12, 0.12)
-            L = r_k * rng.uniform(0.86, 1.14)
-            droop = rng.uniform(0.34, 0.52); roll = rng.uniform(-0.25, 0.25)
-            push(0, a, 0.50 * L, z_k, 0.56 * L, 0.20 * L + 0.05, 0.075 * L + 0.05, droop, roll)
-            push(1, a, 0.47 * L, z_k + 0.050 + 0.030 * L, 0.50 * L, 0.155 * L + 0.035, 0.060 * L + 0.035, droop, roll)
-    push(0, 0.0, 0.0, 5.02, 0.085, 0.085, 0.26, 0.0)
-    push(1, 0.0, 0.0, 5.20, 0.060, 0.060, 0.19, 0.0)
-    me = bpy.data.meshes.new('firl_%d_l' % variant); me.from_pydata(vs, [], fs); me.update()
+            a = 2 * math.pi * j / nb + off + rng.uniform(-0.14, 0.14)
+            L = r_k * rng.uniform(0.84, 1.16)
+            droop = rng.uniform(0.42, 0.62); roll = rng.uniform(-0.28, 0.28)
+            push(0, a, 0.52 * L, z_k, 0.60 * L, 0.185 * L + 0.045, 0.052 * L + 0.040, droop, roll)
+            push(1, a, 0.50 * L, z_k + 0.040 + 0.022 * L, 0.53 * L, 0.130 * L + 0.030, 0.042 * L + 0.028, droop, roll)
+            if not lite:
+                if rng.random() < 0.85:
+                    push(0, a + 0.05, 0.95 * L, z_k - 0.92 * L * math.sin(droop), 0.26 * L, 0.075 * L + 0.022, 0.038 * L + 0.028, droop * 1.18, roll)
+                if rng.random() < 0.45:
+                    push(1, a - 0.04, 0.84 * L, z_k - 0.78 * L * math.sin(droop) + 0.065, 0.19 * L, 0.055 * L + 0.02, 0.034 * L + 0.022, droop, roll)
+    push(0, 0.0, 0.0, 5.00, 0.075, 0.075, 0.24, 0.0)
+    push(1, 0.0, 0.0, 5.16, 0.052, 0.052, 0.17, 0.0)
+    push(0, 0.0, 0.0, 4.84, 0.14, 0.14, 0.10, 0.0)
+    me = bpy.data.meshes.new('fir_%d_%s' % (variant, 'l' if lite else 'f')); me.from_pydata(vs, [], fs); me.update()
     me.materials.append(None); me.materials.append(None); me.materials.append(None)
     for p, m_ in zip(me.polygons, mi):
         p.material_index = m_; p.use_smooth = True
@@ -466,13 +422,13 @@ _FDM = {}
 def get_fir(variant, lite=False):
     key = (variant, lite)
     if key not in _FDM:
-        _FDM[key] = fir_lacy(variant, lite)
+        _FDM[key] = _fir_tiers(variant, lite)
     return _FDM[key]
 _FM = {}
 def fogmats(f):
-    f = round(f, 2); t = min(1.0, f / 0.62)
-    g = mixc('#12332d', '#b98cb4', t * 0.96); s = mixc('#f4eff7', '#ddb6d3', 0.06 + t * 0.86)
-    return (mat('fl_g_%.2f' % f, g, 0.88, spec=0.10, bump=(9, 0.5)), mat('fl_s_%.2f' % f, s, 0.55, spec=0.28), mat('fl_t_%.2f' % f, mixc('#4a2e22', '#b98cb4', t), 0.9))
+    f = round(f, 2); t = min(1.0, f / 0.72)
+    g = mixc('#182a26', '#bb8db6', t * 0.97); s = mixc('#f8f3f8', '#dcb2d0', 0.05 + t * 0.88)
+    return (mat('fl_g_%.2f' % f, g, 0.88, spec=0.10, bump=(9, 0.5)), mat('fl_s_%.2f' % f, s, 0.55, spec=0.28), mat('fl_t_%.2f' % f, mixc('#4a2e22', '#bb8db6', t), 0.9))
 def fir_world(x, y, s, fog, variant, rotz=0.0, xy=1.0, lite=False):
     key = (variant, round(fog, 2), lite)
     if key not in _FM:
@@ -488,41 +444,41 @@ def place_fir(px, pt, y, fog, v, rz=0.0, mult=1.0, lite=False):
     fir_world(P.x, y, s, fog, v, rz, lite=lite)
 
 # --- hero firs right of the izba (crisp, dark, snow-laden)  (reference pixel top: x, y)
-HERO = [(423, 96, 3.95, 0.0, 0, 0.5, 1.00), (500, 108, 4.65, 0.02, 1, 1.7, 0.95), (540, 118, 4.85, 0.03, 2, 2.6, 0.95),
-        (372, 128, 4.95, 0.04, 2, 0.9, 0.95), (330, 136, 5.30, 0.06, 0, 2.2, 0.95), (566, 134, 5.05, 0.05, 1, 3.4, 0.92),
-        (392, 150, 5.60, 0.08, 1, 1.1, 0.95), (462, 148, 5.55, 0.08, 0, 2.9, 0.95)]
+HERO = [(422, 98, 3.95, 0.0, 0, 0.5, 1.00), (505, 108, 4.65, 0.02, 1, 1.7, 0.95), (540, 116, 4.85, 0.03, 2, 2.6, 0.95),
+        (372, 122, 4.95, 0.04, 2, 0.9, 0.95), (332, 130, 5.30, 0.05, 0, 2.2, 0.95), (566, 132, 5.05, 0.05, 1, 3.4, 0.92),
+        (392, 146, 5.60, 0.07, 1, 1.1, 0.95), (462, 142, 5.55, 0.07, 0, 2.9, 0.95), (300, 152, 5.95, 0.09, 2, 0.4, 0.95),
+        (240, 140, 5.80, 0.08, 1, 2.1, 0.95), (180, 132, 5.60, 0.07, 0, 1.3, 0.92)]
 for (px, pt, y, fog, v, rz, mu) in HERO:
     place_fir(px, pt, y, fog, v, rz, mu)
-# --- mid-distance firs (behind the roof left, behind the hero cluster), pink-mauve
-MID = [(150, 108, 7.0, 0.20, 0, 1.1, 1.0), (184, 124, 7.7, 0.26, 1, 2.3, 1.0), (213, 128, 8.0, 0.28, 2, 0.3, 1.0),
-       (120, 134, 8.3, 0.30, 2, 0.8, 1.0), (300, 150, 8.2, 0.30, 1, 1.8, 1.0), (270, 143, 8.6, 0.32, 0, 2.9, 0.95),
-       (318, 144, 8.7, 0.34, 0, 1.0, 0.95), (388, 128, 8.4, 0.32, 2, 2.0, 0.95), (452, 124, 8.0, 0.30, 0, 1.4, 0.95),
-       (476, 136, 8.5, 0.34, 1, 0.2, 0.95), (348, 142, 8.8, 0.35, 1, 2.5, 0.95), (560, 140, 8.6, 0.35, 2, 1.2, 0.92)]
+# --- mid-distance firs (lite): dense band behind the hero cluster and behind the roof
+MID = []
+rng = random.Random(17)
+for i_, px in enumerate(range(70, 600, 21)):
+    y = 6.6 + (i_ % 3) * 0.9 + rng.uniform(-0.3, 0.3)
+    pt = rng.uniform(104, 146) - 0.04 * (px - 200)
+    MID.append((px + rng.uniform(-7, 7), min(156, pt), y, 0.16 + 0.05 * ((i_ + 1) % 4), i_ % 3, rng.uniform(0, 6.28), rng.uniform(0.94, 1.04)))
 for (px, pt, y, fog, v, rz, mu) in MID:
     place_fir(px, pt, y, fog, v, rz, mu, lite=True)
-# --- far fogged rows (pink haze): short tops spread over the skyline
+# --- far fogged rows (pink haze): dense wall of tops across the whole skyline
 rng = random.Random(21)
-for ri, (y, fog) in enumerate([(13.0, 0.52), (17.0, 0.59)]):
-    step = 40 if ri == 0 else 46
-    for px in range(-20, 610, step):
-        pxj = px + rng.uniform(-step * 0.3, step * 0.3)
-        py = rng.uniform(118, 150) if ri < 1 else rng.uniform(124, 156)
-        yj = y + rng.uniform(-1.0, 1.0)
-        place_fir(pxj, py, yj, fog, rng.randint(0, 2), rng.uniform(0, 6.28), rng.uniform(0.90, 1.06), lite=True)
+for ri, (y, fog, step, lo, hi) in enumerate([(11.0, 0.40, 22, 108, 152), (14.0, 0.50, 24, 104, 152), (18.0, 0.60, 26, 102, 154), (24.0, 0.72, 28, 100, 156)]):
+    for px in range(-20, 620, step):
+        pxj = px + rng.uniform(-step * 0.32, step * 0.32)
+        py = rng.uniform(lo, hi)
+        yj = y + rng.uniform(-1.2, 1.2)
+        place_fir(pxj, py, yj, fog, rng.randint(0, 2), rng.uniform(0, 6.28), rng.uniform(0.92, 1.06), lite=True)
 
 # ================================================================== CHARACTERS: four seated grannies + far g5
 GS = 0.488
-def gout(px, y=-6.62):
-    return (unp(px, 600, y).x, y, 0.0)
-# arms: (rx, out, bend, yaw) solved by forward-kinematics against measured mitten pixels of the reference
-g1 = make_grandma_seated('g1', ccoll, gout(115.5), rotz=0.0, coat='#2f8a9e', scarf='#f2b23a', mitten='#ffc93c', glasses=False, hair='#f6d890', smile=2, eye_col='#3f78d0', brow='#9a5a22', band='#1f5a78', scale=GS, head_yaw=0.06)
-pose_grandma(g1, 'R', -0.23, 0.05, -0.95, 1.44); pose_grandma(g1, 'L', -0.60, 0.14, -2.08, 1.19)
-g2 = make_grandma_seated('g2', ccoll, gout(219), rotz=-0.36, coat='#ab3ba0', scarf='#ec3a3e', mitten='#ee3a40', glasses=True, hair='#c8642a', smile=2, eye_col='#3f78d0', brow='#9a4a1e', band='#b21f56', scale=GS, head_yaw=-0.30, lap=True)
-pose_grandma(g2, 'R', -1.10, 0.05, -1.19, 1.55); pose_grandma(g2, 'L', -0.38, 0.09, -0.95, 0.96)
-g3 = make_grandma_seated('g3', ccoll, gout(337), rotz=0.0, coat='#d62a3a', scarf='#7fb0e0', mitten='#3f8fdc', glasses=False, hair='#f0e8e0', smile=2, eye_col='#3f78d0', brow='#8a7a70', band='#2a4f96', scale=GS, head_yaw=0.10)
-pose_grandma(g3, 'R', -0.28, 0.05, -0.95, 0.81); pose_grandma(g3, 'L', -0.45, 0.07, -2.04, 0.89)
-g4 = make_grandma_seated('g4', ccoll, gout(454), rotz=-0.28, coat='#4f78b4', scarf='#ec93aa', mitten='#f79ab4', glasses=True, hair='#f2e6dc', smile=1, eye_col='#3f78d0', brow='#9a8a80', band='#c25a86', scale=GS, head_yaw=-0.20, lap=True)
-pose_grandma(g4, 'R', -0.71, 0.10, -2.10, 0.92); pose_grandma(g4, 'L', -0.38, 0.05, -0.95, 1.01)
+# arm poses (rx, out, bend, yaw) solved by FK against the measured mitten pixels (poses2.json)
+g1 = make_grandma_seated('g1', ccoll, (-0.889, -6.62, 0.0), rotz=0.0, coat='#2c8798', scarf='#eeb049', mitten='#ffcf46', glasses=False, hair='#f2c25a', smile=2, eye_col='#3f78d0', brow='#a5672a', band='#b9862a', band_dots=('#ffe08a', '#e03a30', '#fff6e2'), scale=0.450, head_yaw=0.05)
+pose_grandma(g1, 'R', -0.94, 0.35, -1.17, 1.51); pose_grandma(g1, 'L', -1.92, 0.08, -2.52, 1.53)
+g2 = make_grandma_seated('g2', ccoll, (-0.355, -6.62, 0.0), rotz=-0.36, coat='#b23a9a', scarf='#ea4846', mitten='#e2383c', glasses=True, hair='#c05a24', smile=2, eye_col='#3f78d0', brow='#8a3f1c', band='#9a2c86', band_dots=('#fff6e2', '#ffd35a', '#7fc4f0'), scale=0.465, head_yaw=-0.30, lap=True)
+pose_grandma(g2, 'R', -2.16, 0.30, -2.33, 1.42); pose_grandma(g2, 'L', -0.84, 0.31, -1.22, 0.64)
+g3 = make_grandma_seated('g3', ccoll, (0.252, -6.62, 0.0), rotz=0.0, coat='#d62b3b', scarf='#7aa9d6', mitten='#3f8ed8', glasses=False, hair='#f3eee8', smile=2, eye_col='#3f78d0', brow='#9a8a80', band='#2e5fae', band_dots=('#fff6e2', '#8fc4f0', '#ffd35a'), scale=0.488, head_yaw=0.10)
+pose_grandma(g3, 'R', -0.54, 0.06, -1.23, 0.79); pose_grandma(g3, 'L', -1.01, 0.39, -2.54, 1.19)
+g4 = make_grandma_seated('g4', ccoll, (0.853, -6.62, 0.0), rotz=-0.28, coat='#5279b0', scarf='#ea94aa', mitten='#f396b0', glasses=True, hair='#f1e7da', smile=1, eye_col='#3f78d0', brow='#9a8a80', band='#c86a94', band_dots=('#fff6e2', '#7fb0e8', '#ffd35a'), scale=0.494, head_yaw=-0.22, lap=True)
+pose_grandma(g4, 'R', -1.60, 0.10, -2.46, 1.34); pose_grandma(g4, 'L', -0.56, 0.32, -1.16, 1.71)
 # 5th small granny peeking behind the right fence
 g5 = make_grandma('g5', ccoll, (1.86, -4.90, 0.0), rotz=0.28, coat='#5a72c8', scarf='#f5a03a', mitten='#f5a03a', glasses=False, hair='#f4dfa6', smile=1, scale=0.575)
 g5['armL'].rotation_euler = Euler((-0.45, -0.30, 0.0)); g5['armR'].rotation_euler = Euler((-0.45, 0.30, 0.0))
@@ -532,8 +488,8 @@ SHADOW = mat('soft_shadow', '#4d4386', 0.95, alpha=0.26)
 SHADOW2 = mat('soft_shadow2', '#4d4386', 0.95, alpha=0.14)
 add('sh_bench', 'sphere', (0.28, -6.22, 0.035), rot=(0, 0, -0.42), scale=(1.50, 0.52, 0.012), material=SHADOW, coll=coll)
 add('sh_bench2', 'sphere', (0.55, -6.05, 0.032), rot=(0, 0, -0.42), scale=(1.75, 0.62, 0.012), material=SHADOW2, coll=coll)
-for gx_ in (-0.85, -0.34, 0.25, 0.83):
-    add('sh_g', 'sphere', (gx_ + 0.10, -6.58, 0.040), rot=(0, 0, -0.45), scale=(0.24, 0.16, 0.012), material=SHADOW, coll=coll)
+for gx_ in (-0.889, -0.355, 0.252, 0.853):
+    add('sh_g', 'sphere', (gx_ + 0.09, -6.64, 0.045), rot=(0, 0, -0.45), scale=(0.20, 0.14, 0.012), material=SHADOW, coll=coll)
 
 log('chars done')
 # ------------------------------------------------------------------ ink outlines (Freestyle, characters only)
