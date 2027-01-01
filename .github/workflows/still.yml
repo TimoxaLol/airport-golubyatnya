@@ -1,6 +1,12 @@
 name: still — cloud look-dev render (one frame, no phone load)
 
 on:
+  push:
+    branches: [ref1-copy]
+    paths:
+      - 'dev/ref1_copy.py'
+      - 'bl/cast.py'
+      - '.github/workflows/still.yml'
   workflow_dispatch:
     inputs:
       script:
@@ -24,6 +30,7 @@ env:
 
 jobs:
   still:
+    if: github.ref == 'refs/heads/ref1-copy'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -42,14 +49,14 @@ jobs:
       - name: Render still
         run: |
           mkdir -p out
-          /opt/blender/blender -b --python "${{ inputs.script }}" -- --out "out/${{ inputs.out }}" ${{ inputs.args }} > out/render.log 2>&1 || true
+          /opt/blender/blender -b --python "${{ inputs.script }}" -- --out "out/${{ inputs.out || 'ref1_push.jpg' }}" ${{ inputs.args || '--size 576x1024 --samples 24' }} > out/render.log 2>&1 || true
           grep -v "DeprecationWarning\|degenerated" out/render.log | tail -40
-          test -s "out/${{ inputs.out }}"
+          test -s "out/${{ inputs.out || 'ref1_push.jpg' }}"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: still-${{ github.run_number }}
           path: |
-            out/${{ inputs.out }}
+            out/*.jpg
             out/render.log
           retention-days: 14
