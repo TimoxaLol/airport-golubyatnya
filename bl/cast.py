@@ -70,60 +70,55 @@ HOOD_PROFILE = [(0.205, -0.178), (0.226, -0.204), (0.252, -0.196), (0.276, -0.16
                 (0.306, 0.060), (0.292, 0.140), (0.262, 0.205), (0.210, 0.252), (0.130, 0.288), (0.0, 0.298)]
 
 def _face(root, coll, r=0.26, hz=2.28, brows='#8a4a2a', want_glasses=False, eye_col='#4a78c8', eye_k=1.0, skin=SKIN, lip='#c05a64', shadow=True, smile=0, parent=None):
-    """Reference doll face: oval head, big layered eyes (sclera -> iris -> pupil -> 2 catchlights, each in front of the previous),
-    dark upper lash + outer flick, lilac lid, thin arched brows, soft round blush, small button nose, tiny dark-red mouth,
-    optional round glasses."""
+    """Reference doll face: oval head, big bright eyes (white sclera, blue iris, pupil, catchlight), lashes, arched brows,
+    soft round blush, small button nose, red mouth (closed smile line / open happy smile), optional round glasses."""
     par = parent if parent is not None else root
     sm = skin_mat('skin_' + skin, skin, 0.5, 0.14)
     head = add('head', 'sphere', (0, 0, hz), scale=(r, r * 0.95, r * 1.05), material=sm, parent=par, coll=coll)
     parts = {'head': head}
     for sx in (-1, 1):
         add('ear', 'sphere', (sx * r * 0.96, 0.01, hz - 0.015), scale=(r * 0.11, r * 0.18, r * 0.22), material=sm, parent=par, coll=coll)
-    eye_m = mat('eye_dark', '#1a1216', 0.12, spec=0.9, coat=0.7)
-    white_m = mat('eye_white', '#fbf8f4', 0.30, spec=0.5)
+    eye_m = mat('eye_dark', '#221820', 0.12, spec=0.9, coat=0.7)
+    white_m = mat('eye_white', '#fdfaf6', 0.30, spec=0.5)
     iris_m = mat('iris_' + eye_col, eye_col, 0.14, spec=0.9, coat=0.7)
-    hl_m = mat('eye_hl', '#ffffff', 0.3, emit='#ffffff', es=2.8)
-    lid_m = mat('eyeshadow', '#b596d6', 0.6, spec=0.3)
+    hl_m = mat('eye_hl', '#ffffff', 0.3, emit='#ffffff', es=2.4)
     k = eye_k * (r / 0.26)
     u = r / 0.26
-    ex = r * 0.405; ez = hz + r * 0.005; ey = -r * 0.868
+    ex = r * 0.385; ez = hz + r * 0.030; ey = -r * 0.862
     for sx in (-1, 1):
         x = sx * ex
-        add('eye_white', 'sphere', (x, ey, ez), scale=(0.058 * k, 0.030 * k, 0.070 * k), material=white_m, parent=par, coll=coll)
-        add('eye_iris', 'sphere', (x - sx * 0.002, ey - 0.012 * k, ez - 0.002), scale=(0.043 * k, 0.030 * k, 0.054 * k), material=iris_m, parent=par, coll=coll)
-        add('eye', 'sphere', (x - sx * 0.002, ey - 0.026 * k, ez - 0.003), scale=(0.022 * k, 0.026 * k, 0.031 * k), material=eye_m, parent=par, coll=coll)
-        add('eyehl', 'sphere', (x - sx * 0.002 + 0.014 * k, ey - 0.044 * k, ez + 0.019 * k), scale=(0.013 * k, 0.013 * k, 0.016 * k), material=hl_m, parent=par, coll=coll)
-        add('eyehl2', 'sphere', (x - sx * 0.002 - 0.012 * k, ey - 0.045 * k, ez - 0.016 * k), scale=(0.007 * k, 0.009 * k, 0.008 * k), material=hl_m, parent=par, coll=coll)
-        # upper lash line + small outer flick (in front of the sclera)
-        add('lash', 'sphere', (x, ey - 0.008 * k, ez + 0.060 * k), rot=(0, sx * 0.20, 0), scale=(0.060 * k, 0.022 * k, 0.014 * k), material=eye_m, parent=par, coll=coll)
-        add('lashw', 'sphere', (x + sx * 0.054 * k, ey - 0.002 * k, ez + 0.066 * k), rot=(0, sx * 0.60, 0), scale=(0.024 * k, 0.018 * k, 0.010 * k), material=eye_m, parent=par, coll=coll)
-        if shadow:
-            add('lid', 'sphere', (x, -r * 0.895, ez + 0.088 * k), rot=(0, sx * 0.16, 0), scale=(0.044 * k, 0.016 * k, 0.017 * k), material=lid_m, parent=par, coll=coll)
+        add('eye_white', 'sphere', (x, ey, ez), scale=(0.050 * k, 0.028 * k, 0.060 * k), material=white_m, parent=par, coll=coll)
+        add('eye_iris', 'sphere', (x - sx * 0.002, ey - 0.013 * k, ez - 0.001), scale=(0.036 * k, 0.028 * k, 0.043 * k), material=iris_m, parent=par, coll=coll)
+        add('eye', 'sphere', (x - sx * 0.002, ey - 0.025 * k, ez - 0.002), scale=(0.020 * k, 0.024 * k, 0.026 * k), material=eye_m, parent=par, coll=coll)
+        add('eyehl', 'sphere', (x - sx * 0.002 + 0.011 * k, ey - 0.039 * k, ez + 0.016 * k), scale=(0.010 * k, 0.010 * k, 0.012 * k), material=hl_m, parent=par, coll=coll)
+        add('lash', 'sphere', (x, ey - 0.008 * k, ez + 0.052 * k), rot=(0, sx * 0.16, 0), scale=(0.052 * k, 0.020 * k, 0.012 * k), material=eye_m, parent=par, coll=coll)
+        add('lashw', 'sphere', (x + sx * 0.047 * k, ey - 0.002 * k, ez + 0.058 * k), rot=(0, sx * 0.60, 0), scale=(0.022 * k, 0.016 * k, 0.009 * k), material=eye_m, parent=par, coll=coll)
         bm = mat('brow_' + brows, brows, 0.75)
-        for kk, (dx, dz, sc) in enumerate([(-0.036, -0.005, 0.030), (0.0, 0.006, 0.033), (0.036, -0.004, 0.028)]):
-            add('brow', 'sphere', (x + dx * k, -r * 0.805 + 0.010 * abs(kk - 1), ez + 0.124 * k + dz * u), rot=(0, sx * 0.12, 0),
-                scale=(sc * u, 0.012, 0.010), material=bm, parent=par, coll=coll)
-        add('cheek', 'sphere', (sx * r * 0.60, -r * 0.640, hz - r * 0.30), scale=(r * 0.235, r * 0.070, r * 0.175), material=mat('cheek', '#f4798a', 0.85), parent=par, coll=coll)
+        for kk, (dx, dz, sc) in enumerate([(-0.034, -0.004, 0.028), (0.0, 0.005, 0.031), (0.034, -0.003, 0.026)]):
+            add('brow', 'sphere', (x + dx * k, -r * 0.815 + 0.010 * abs(kk - 1), ez + 0.112 * k + dz * u), rot=(0, sx * 0.10, 0), scale=(sc * u, 0.012, 0.009), material=bm, parent=par, coll=coll)
+        add('cheek', 'sphere', (sx * r * 0.58, -r * 0.655, hz - r * 0.285), scale=(r * 0.250, r * 0.070, r * 0.185), material=mat('cheek', '#f48492', 0.85), parent=par, coll=coll)
         if want_glasses:
             gm = mat('glasses', '#3a2a2e', 0.35, spec=0.6, coat=0.4)
-            lens = add('glens', 'torus', (x, ey - 0.062 * k, ez), rot=(math.pi / 2, 0, 0), scale=(0.078 * k, 0.078 * k, 0.050 * k), material=gm, parent=par, coll=coll)
+            lens = add('glens', 'torus', (x, ey - 0.060 * k, ez), rot=(math.pi / 2, 0, 0), scale=(0.066 * k, 0.066 * k, 0.044 * k), material=gm, parent=par, coll=coll)
             lens.data = torus_mesh(R=1.0, r=0.10)
-            add('gtemple', 'box', (sx * (ex + 0.076 * k), -r * 0.34, ez + 0.008), rot=(0, 0, sx * 0.46), scale=(0.012, 0.30, 0.012), material=gm, parent=par, coll=coll)
+            add('gtemple', 'box', (sx * (ex + 0.064 * k), -r * 0.34, ez + 0.008), rot=(0, 0, sx * 0.46), scale=(0.011, 0.30, 0.011), material=gm, parent=par, coll=coll)
     if want_glasses:
         gm = mat('glasses', '#3a2a2e', 0.35, spec=0.6, coat=0.4)
-        add('gbridge', 'box', (0, ey - 0.062 * k, ez + 0.012), scale=(0.072, 0.014, 0.014), material=gm, parent=par, coll=coll)
-    add('nose', 'sphere', (0, -r * 0.925, hz - r * 0.295), scale=(r * 0.115, r * 0.100, r * 0.095), material=skin_mat('skin_nose', '#f2a58c', 0.5, 0.16), parent=par, coll=coll)
-    my = -r * 0.755; mz = hz - r * 0.50
+        add('gbridge', 'box', (0, ey - 0.060 * k, ez + 0.012), scale=(0.060, 0.013, 0.013), material=gm, parent=par, coll=coll)
+    add('nose', 'sphere', (0, -r * 0.925, hz - r * 0.235), scale=(r * 0.100, r * 0.092, r * 0.086), material=skin_mat('skin_nose', '#f2a58c', 0.5, 0.16), parent=par, coll=coll)
+    my = -r * 0.800; mz = hz - r * 0.455
+    lipm = mat('mouth', '#c8283a', 0.45); lip2 = mat('mouth_lip', '#d83848', 0.5)
     if smile == 1:
-        # big open happy smile: dark mouth, upper teeth strip, tongue
-        mouth = add('mouth', 'sphere', (0, my - 0.004, mz), scale=(0.070 * u, 0.026, 0.056 * u), material=mat('mouth_open', '#6e1622', 0.45), parent=par, coll=coll)
-        add('teeth', 'sphere', (0, my - 0.021 * u, mz + 0.026 * u), scale=(0.050 * u, 0.012, 0.013), material=mat('teeth', '#fffaf2', 0.35), parent=par, coll=coll)
-        add('tongue', 'sphere', (0, my - 0.019 * u, mz - 0.030 * u), scale=(0.032 * u, 0.012, 0.016), material=mat('tongue', '#e8637a', 0.5), parent=par, coll=coll)
+        # big open happy smile: red lips ring, dark mouth, upper teeth strip, tongue
+        add('mouth_lip', 'sphere', (0, my + 0.010, mz - 0.004), scale=(0.090 * u, 0.024, 0.070 * u), material=lip2, parent=par, coll=coll)
+        mouth = add('mouth', 'sphere', (0, my - 0.004, mz), scale=(0.072 * u, 0.026, 0.055 * u), material=mat('mouth_open', '#6e1622', 0.45), parent=par, coll=coll)
+        add('teeth', 'sphere', (0, my - 0.022 * u, mz + 0.026 * u), scale=(0.052 * u, 0.012, 0.014), material=mat('teeth', '#fffaf2', 0.35), parent=par, coll=coll)
+        add('tongue', 'sphere', (0, my - 0.020 * u, mz - 0.030 * u), scale=(0.034 * u, 0.012, 0.017), material=mat('tongue', '#e8637a', 0.5), parent=par, coll=coll)
     elif smile == 2:
-        # gentle closed smile: wide thin dark line with slightly raised corners
-        mouth = add('mouth', 'sphere', (0, my, mz), scale=(0.060 * u, 0.020, 0.013), material=mat('mouth', '#a02a36', 0.45), parent=par, coll=coll)
+        # gentle closed smile: wide red line with slightly raised corners
+        mouth = add('mouth', 'sphere', (0, my, mz), scale=(0.082 * u, 0.022, 0.017), material=lipm, parent=par, coll=coll)
         for sx in (-1, 1):
-            add('smile_c', 'sphere', (sx * 0.058 * u, my + 0.004, mz + 0.012), scale=(0.018 * u, 0.016, 0.012), material=mat('mouth', '#a02a36', 0.45), parent=par, coll=coll)
+            add('smile_c', 'sphere', (sx * 0.076 * u, my + 0.006, mz + 0.014), scale=(0.022 * u, 0.018, 0.014), material=lipm, parent=par, coll=coll)
     else:
         mouth = add('mouth', 'sphere', (0, my, mz), scale=(0.042 * u, 0.022, 0.028 * u), material=mat('mouth', '#8a1c28', 0.5), parent=par, coll=coll)
     parts['mouth'] = mouth
@@ -137,7 +132,7 @@ def _arm(root, coll, side, sx, coat_m, mitten_m, r=0.090, L1=0.40, L2=0.33, sy=0
     add('elbow', 'sphere', (0, 0, -L1), scale=(r * 1.02, r * 0.98, r * 1.08), material=coat_m, parent=piv, coll=coll)
     fore = empty('fore_' + side, (0, 0, -L1), parent=piv, coll=coll)
     add('sleeve2', 'sphere', (0, 0, -L2 * 0.42), scale=(r * 0.98, r * 0.94, L2 * 0.58), material=coat_m, parent=fore, coll=coll)
-    cuff = add('cuff', 'torus', (0, 0, -L2 * 0.90), scale=(r * 1.06, r * 1.06, r * 1.00), material=cuff_m or fur_m or mat('cuff_fur', FUR, 0.95, bump=(48, 0.9), spec=0.2), parent=fore, coll=coll)
+    cuff = add('cuff', 'torus', (0, 0, -L2 * 0.88), scale=(r * 1.30, r * 1.30, r * 1.25), material=cuff_m or fur_m or mat('cuff_fur', FUR, 0.95, bump=(48, 0.9), spec=0.2), parent=fore, coll=coll)
     cuff.data = torus_mesh(R=1.0, r=0.42)
     add('mitten', 'sphere', (0, -0.010, -L2 - m_off), scale=(r * m_k, r * m_k * 0.84, r * m_k * 1.05), material=mitten_m, parent=fore, coll=coll)
     add('thumb', 'sphere', (-sx * r * 0.40, -r * 0.98 * m_k / 1.48, -L2 - m_off * 0.48), rot=(0, sx * 0.45, 0), scale=(r * 0.50 * m_k / 1.48, r * 0.52 * m_k / 1.48, r * 0.80 * m_k / 1.48), material=mitten_m, parent=fore, coll=coll)
@@ -338,34 +333,34 @@ def flap(pg, phase, amp=0.9):
     pg['wr'].rotation_euler = Euler((0, 0.25 + a, 0))
 
 # ---------------------------------------------------------------- seated babushka (ref1 copy: sits on a bench, long draped coat)
-SEAT_PROFILE = [(0.410, 0.44), (0.420, 0.56), (0.420, 0.72), (0.410, 0.95), (0.392, 1.15), (0.365, 1.30),
+SEAT_PROFILE = [(0.405, 0.42), (0.418, 0.56), (0.420, 0.72), (0.410, 0.95), (0.392, 1.15), (0.365, 1.30),
                 (0.330, 1.44), (0.285, 1.55), (0.225, 1.63), (0.150, 1.68)]
-# puffy headscarf hood: rim hugs the face oval, egg-shaped shell puffs up around the head and back
-SEAT_HOOD = [(0.232, -0.170), (0.262, -0.150), (0.300, -0.092), (0.340, -0.015), (0.365, 0.070), (0.378, 0.165),
-             (0.360, 0.265), (0.315, 0.350), (0.245, 0.412), (0.140, 0.452), (0.0, 0.472)]
+# snug headscarf: thin rolled rim around the face, shell hugging head and pooling at the back
+SEAT_HOOD = [(0.311, -0.174), (0.343, -0.153), (0.378, -0.099), (0.404, -0.023), (0.413, 0.075), (0.408, 0.180),
+             (0.383, 0.284), (0.331, 0.371), (0.246, 0.443), (0.133, 0.487), (0.0, 0.506)]
 
 def _seat_r(z):
     return _profile_r(SEAT_PROFILE, z)
 
 def make_grandma_seated(name, coll, loc=(0, 0, 0), rotz=0.0, coat='#2f8a9e', scarf='#f0b040', mitten='#ffd040',
-                        glasses=False, scale=0.488, hair='#f3e2c2', smile=2, brow='#8a4a2a', eye_col='#3f78d0', skin='#f9b99b',
+                        glasses=False, scale=0.488, hair='#f3e2c2', smile=2, brow='#8a4a2a', eye_col='#3f78d0', skin='#fbc3a6',
                         band='#2b5a86', hood_dot='#fff6ee', head_yaw=0.0, head_tilt=0.0, kx=1.06, lap=False, boots='#6e4436',
-                        bow=True, eye_k=1.24, band_dots=('#fff6e2', '#e8504a', '#ffd35a')):
+                        bow=True, eye_k=0.84, band_dots=('#fff6e2', '#e8504a', '#ffd35a'), dot_scale=2.8, dot_r=0.17):
     """Seated granny for the bench scene: draped A-line felt coat, folk ornament band + fluffy fur hem, dark valenki,
-    puffy fur ruff, fringe under a polka-dot headscarf tied with a bow, big-eyed oval face on a rotatable head pivot."""
+    puffy fur ruff, curly fringe under a snug polka-dot headscarf tied with a bow, big-eyed oval face on a rotatable head pivot."""
     root = empty(name, loc, (0, 0, rotz), coll=coll)
     root.scale = (scale * kx, scale, scale)
     cm = _coat_mat(coat)
     fur_m = mat('fur_collar', FUR, 0.95, bump=(48, 0.9), spec=0.2)
     boot_m = mat('boot_ref', boots, 0.66, bump=(30, 0.6), spec=0.30)
-    r = 0.300; hz = 1.96; u = r / 0.26
+    r = 0.355; hz = 1.950; u = r / 0.26
     # coat
     add('coat', lathe_mesh('coat_seat', SEAT_PROFILE, 28, caps=(True, True)), (0, 0, 0), scale=(1.0, 0.86, 1.0), material=cm, parent=root, coll=coll)
     if lap:
-        add('lap', 'sphere', (0.03, -0.250, 0.94), scale=(0.34, 0.21, 0.25), rot=(0.10, 0, 0), material=cm, parent=root, coll=coll)
+        add('lap', 'sphere', (0.03, -0.245, 0.95), scale=(0.33, 0.20, 0.24), rot=(0.10, 0, 0), material=cm, parent=root, coll=coll)
     # folk ornament band (z 0.44..0.66)
     band_m = mat('band_' + band, band, 0.55, spec=0.4)
-    add('hem_band', lathe_mesh('hem_band_seat', [(0.412, 0.440), (0.422, 0.550), (0.416, 0.660)], 28), (0, 0, 0), scale=(1.0, 0.86, 1.0), material=band_m, parent=root, coll=coll)
+    add('hem_band', lathe_mesh('hem_band_seat', [(0.408, 0.430), (0.420, 0.545), (0.414, 0.655)], 28), (0, 0, 0), scale=(1.0, 0.86, 1.0), material=band_m, parent=root, coll=coll)
     dot_w = mat('orn_white', '#fff6e2', 0.45, spec=0.5)
     dot_y = mat('orn_gold', '#ffd35a', 0.45, spec=0.5)
     dot_r = mat('orn_red', '#e8504a', 0.45, spec=0.5)
@@ -374,71 +369,69 @@ def make_grandma_seated(name, coll, loc=(0, 0, 0), rotz=0.0, coat='#2f8a9e', sca
         a = 2 * math.pi * (k + 0.5) / 28
         ca, sa = math.cos(a), math.sin(a) * 0.86
         mat_k = (dot_w, dot_r, dot_w, dot_y, dot_w, dot_b)[k % 6]
-        add('orn', 'sphere', (ca * 0.424, sa * 0.424, 0.552), scale=(0.023, 0.023, 0.027), material=mat_k, parent=root, coll=coll)
-        add('orn2', 'sphere', (ca * 0.420, sa * 0.420, 0.612), scale=(0.013, 0.013, 0.014), material=dot_w, parent=root, coll=coll)
-        add('orn3', 'sphere', (ca * 0.421, sa * 0.421, 0.488), scale=(0.013, 0.013, 0.014), material=dot_y if k % 2 else dot_w, parent=root, coll=coll)
-    for zz, rr in ((0.664, 0.417), (0.438, 0.414)):
-        rg = add('orn_line', 'torus', (0, 0, zz), scale=(rr, rr * 0.86, 0.042), material=dot_y, parent=root, coll=coll)
+        add('orn', 'sphere', (ca * 0.421, sa * 0.421, 0.548), scale=(0.022, 0.022, 0.026), material=mat_k, parent=root, coll=coll)
+        add('orn2', 'sphere', (ca * 0.417, sa * 0.417, 0.606), scale=(0.012, 0.012, 0.013), material=dot_w, parent=root, coll=coll)
+        add('orn3', 'sphere', (ca * 0.418, sa * 0.418, 0.486), scale=(0.012, 0.012, 0.013), material=dot_y if k % 2 else dot_w, parent=root, coll=coll)
+    for zz, rr in ((0.658, 0.414), (0.432, 0.410)):
+        rg = add('orn_line', 'torus', (0, 0, zz), scale=(rr, rr * 0.86, 0.040), material=dot_y, parent=root, coll=coll)
         rg.data = torus_mesh(R=1.0, r=0.07)
     # fluffy white fur hem: roll + scalloped bobble rows
-    hem_trim = add('hem_trim', 'torus', (0, 0, 0.432), scale=(0.410, 0.353, 0.34), material=fur_m, parent=root, coll=coll)
+    hem_trim = add('hem_trim', 'torus', (0, 0, 0.408), scale=(0.404, 0.348, 0.36), material=fur_m, parent=root, coll=coll)
     hem_trim.data = torus_mesh(R=1.0, r=0.255)
     for k in range(30):
         a = 2 * math.pi * (k + 0.5) / 30
         ca, sa = math.cos(a), math.sin(a) * 0.86
-        add('hem_bob', 'sphere', (ca * 0.420, sa * 0.420, 0.408 + 0.008 * (k % 2)), scale=(0.045, 0.043, 0.044), material=fur_m, parent=root, coll=coll)
-        add('hem_bob2', 'sphere', (ca * 0.418, sa * 0.418, 0.352 + 0.010 * (k % 3 == 0)), scale=(0.034, 0.034, 0.036), material=fur_m, parent=root, coll=coll)
+        add('hem_bob', 'sphere', (ca * 0.412, sa * 0.412, 0.392 + 0.008 * (k % 2)), scale=(0.044, 0.042, 0.043), material=fur_m, parent=root, coll=coll)
+        add('hem_bob2', 'sphere', (ca * 0.410, sa * 0.410, 0.342 + 0.010 * (k % 3 == 0)), scale=(0.033, 0.033, 0.035), material=fur_m, parent=root, coll=coll)
     # pearly buttons
     btn_m = mat('btn', '#fbf6ea', 0.28, spec=0.7, coat=0.45)
-    for z in (0.76, 0.93, 1.10, 1.27, 1.42):
+    for z in (0.74, 0.91, 1.08, 1.25, 1.40):
         rr = _seat_r(z) * 0.86
-        add('btn', 'sphere', (0, -rr - 0.004, z), scale=(0.030, 0.020, 0.030), material=btn_m, parent=root, coll=coll)
-    # dark felt valenki peeking under the fur hem (two clearly separated rounded boots)
+        add('btn', 'sphere', (0, -rr - 0.004, z), scale=(0.029, 0.020, 0.029), material=btn_m, parent=root, coll=coll)
+    # dark felt valenki peeking under the fur hem (two rounded boots)
     for sx in (-1, 1):
-        add('boot', 'sphere', (sx * 0.176, -0.050, 0.152), rot=(0, 0, sx * 0.10), scale=(0.128, 0.190, 0.150), material=boot_m, parent=root, coll=coll)
-        add('boot_toe', 'sphere', (sx * 0.176, -0.222, 0.112), rot=(0, 0, sx * 0.10), scale=(0.120, 0.152, 0.112), material=boot_m, parent=root, coll=coll)
-    # puffy white fur collar / ruff
-    col = add('collar', 'torus', (0, -0.015, 1.645), scale=(0.246, 0.224, 0.36), material=fur_m, parent=root, coll=coll)
+        add('boot', 'sphere', (sx * 0.170, -0.070, 0.155), rot=(0, 0, sx * 0.10), scale=(0.120, 0.175, 0.155), material=boot_m, parent=root, coll=coll)
+        add('boot_toe', 'sphere', (sx * 0.170, -0.225, 0.110), rot=(0, 0, sx * 0.10), scale=(0.115, 0.150, 0.110), material=boot_m, parent=root, coll=coll)
+    # puffy white fur collar / ruff (sits low on the shoulders so the chin stays visible)
+    col = add('collar', 'torus', (0, -0.015, 1.590), scale=(0.255, 0.228, 0.32), material=fur_m, parent=root, coll=coll)
     col.data = torus_mesh(R=1.0, r=0.30)
-    for k in range(16):
-        a = 2 * math.pi * (k + 0.5) / 16
-        add('col_bob', 'sphere', (math.cos(a) * 0.305, math.sin(a) * 0.278 - 0.015, 1.645 + 0.012 * (k % 2)), scale=(0.056, 0.052, 0.054), material=fur_m, parent=root, coll=coll)
-    # arms (slimmer, smaller mittens)
+    for k in range(18):
+        a = 2 * math.pi * (k + 0.5) / 18
+        add('col_bob', 'sphere', (math.cos(a) * 0.310, math.sin(a) * 0.280 - 0.015, 1.594 + 0.010 * (k % 2)), scale=(0.052, 0.048, 0.050), material=fur_m, parent=root, coll=coll)
+    # arms (sleeves slightly forward so they read against the coat; fur cuffs + chunky mittens)
     mm = _mitt_mat(mitten)
-    armR, foreR = _arm(root, coll, 'R', -1, cm, mm, r=0.086, L1=0.34, L2=0.30, sy=-0.02, sh_z=1.46, fur_m=fur_m, px=0.270, m_off=0.088, m_k=1.42)
-    armL, foreL = _arm(root, coll, 'L', 1, cm, mm, r=0.086, L1=0.34, L2=0.30, sy=-0.02, sh_z=1.46, fur_m=fur_m, px=0.270, m_off=0.088, m_k=1.42)
+    armR, foreR = _arm(root, coll, 'R', -1, cm, mm, r=0.090, L1=0.34, L2=0.30, sy=-0.06, sh_z=1.455, fur_m=fur_m, px=0.272, m_off=0.085, m_k=1.30)
+    armL, foreL = _arm(root, coll, 'L', 1, cm, mm, r=0.090, L1=0.34, L2=0.30, sy=-0.06, sh_z=1.455, fur_m=fur_m, px=0.272, m_off=0.085, m_k=1.30)
     # neck
     add('neck', 'cyl', (0, 0.0, 1.56), scale=(0.108, 0.108, 0.24), material=skin_mat('skin_' + skin, skin, 0.5, 0.14), parent=root, coll=coll)
     # head pivot + face (face centre at pivot origin)
-    head_piv = empty('headp', (0, -0.010, hz), (head_tilt, 0, head_yaw), parent=root, coll=coll)
+    head_piv = empty('headp', (0, -0.020, hz), (head_tilt, 0, head_yaw), parent=root, coll=coll)
     f = _face(head_piv, coll, r=r, hz=0.0, want_glasses=glasses, eye_k=eye_k, eye_col=eye_col, smile=smile, brows=brow, parent=head_piv, skin=skin)
-    # curly fringe across the forehead under the scarf rim
-    hm = tex_mat('granny_hair', 'wool_boucle', scale=9.0, tint=hair, space='object', rough_mul=1.0, nstr=0.45, value=2.2)
-    for a in (-0.95, -0.71, -0.47, -0.24, 0.0, 0.24, 0.47, 0.71, 0.95):
-        th = a * 0.80
-        x_ = r * 0.70 * math.sin(th)
-        z_ = r * 0.70 * math.cos(th) - 0.020
-        rho_ = math.hypot(x_, z_)
-        y_ = -r * 0.95 * math.sqrt(max(0.05, 1.0 - (rho_ / r) ** 2)) - 0.012
-        add('bangs', 'sphere', (x_, y_, z_), rot=(0.12, -th, 0.0), scale=(0.056 * u, 0.032 * u, 0.078 * u), material=hm, parent=head_piv, coll=coll)
-        add('bangs2', 'sphere', (x_ * 1.05, y_ + 0.018, z_ - 0.030), rot=(0.2, -th, 0.3 * a), scale=(0.040 * u, 0.028 * u, 0.050 * u), material=hm, parent=head_piv, coll=coll)
-    # puffy oval polka-dot headscarf (hood lathe rotated to face camera)
+    # curly fringe peeking under the scarf rim at the top of the forehead
+    hm = mat('granny_hair_' + hair, hair, 0.78, bump=(22, 0.5))
+    for a in (-0.86, -0.62, -0.38, -0.14, 0.12, 0.36, 0.60, 0.84):
+        th = a * 0.72
+        x_ = r * 0.56 * math.sin(th)
+        z_ = r * 0.60 * math.cos(th) + 0.008
+        y_ = -r * 0.80 * math.sqrt(max(0.08, 1.0 - (math.hypot(x_, z_) / r) ** 2)) - 0.004
+        add('bangs', 'sphere', (x_, y_, z_), rot=(0.10, -th, 0.35 * a), scale=(0.036 * u, 0.026 * u, 0.050 * u), material=hm, parent=head_piv, coll=coll)
+    # snug polka-dot headscarf (hood lathe rotated to face camera)
     _sc = hx(scarf)
     _mx = max(_sc[0], _sc[1], _sc[2]) or 1.0
     scarf2 = '#%02x%02x%02x' % (int(255 * min(1.0, _sc[0] / _mx)), int(255 * min(1.0, _sc[1] / _mx)), int(255 * min(1.0, _sc[2] / _mx)))
-    sm = dot_mat('scarf_' + scarf, scarf2, dot=hood_dot, scale=17.0, r=0.17)
-    add('hood', lathe_mesh('seat_hood', SEAT_HOOD, 32, caps=(False, False)), (0, 0.035, 0.0), rot=(-math.pi / 2, 0, 0), scale=(1.02, 1.12, 1.05), material=sm, parent=head_piv, coll=coll)
+    sm = dot_mat('scarf_' + scarf, scarf2, dot=hood_dot, scale=dot_scale, r=dot_r)
+    add('hood', lathe_mesh('seat_hood', SEAT_HOOD, 32, caps=(False, False)), (0, 0.0, 0.0), rot=(-math.pi / 2, 0, 0), scale=(1.0, 0.94, 1.02), material=sm, parent=head_piv, coll=coll)
     # small scarf fold under the chin (on the body, around the neck)
-    fold = add('chin_fold', 'torus', (0, -0.030, 1.745), scale=(0.185, 0.166, 0.30), material=sm, parent=root, coll=coll)
+    fold = add('chin_fold', 'torus', (0, -0.035, 1.705), scale=(0.195, 0.168, 0.28), material=sm, parent=root, coll=coll)
     fold.data = torus_mesh(R=1.0, r=0.31)
     # scarf bow at the collar front
     if bow:
-        bm = dot_mat('scarf_bow_' + scarf, scarf2, dot=hood_dot, scale=22.0, r=0.15)
-        add('bowL', 'sphere', (0.092, -0.258, 1.712), rot=(0, 0.32, 0.58), scale=(0.088, 0.050, 0.060), material=bm, parent=root, coll=coll)
-        add('bowR', 'sphere', (-0.092, -0.258, 1.712), rot=(0, -0.32, -0.58), scale=(0.088, 0.050, 0.060), material=bm, parent=root, coll=coll)
-        add('knot', 'sphere', (0, -0.288, 1.706), scale=(0.046, 0.038, 0.046), material=bm, parent=root, coll=coll)
-        add('tail1', 'sphere', (0.050, -0.272, 1.632), rot=(0, 0.22, 0), scale=(0.042, 0.026, 0.076), material=bm, parent=root, coll=coll)
-        add('tail2', 'sphere', (-0.052, -0.270, 1.626), rot=(0, -0.24, 0), scale=(0.040, 0.026, 0.070), material=bm, parent=root, coll=coll)
+        bm = dot_mat('scarf_bow_' + scarf, scarf2, dot=hood_dot, scale=dot_scale * 1.5, r=dot_r)
+        add('bowL', 'sphere', (0.082, -0.245, 1.688), rot=(0, 0.32, 0.58), scale=(0.078, 0.046, 0.055), material=bm, parent=root, coll=coll)
+        add('bowR', 'sphere', (-0.082, -0.245, 1.688), rot=(0, -0.32, -0.58), scale=(0.078, 0.046, 0.055), material=bm, parent=root, coll=coll)
+        add('knot', 'sphere', (0, -0.268, 1.682), scale=(0.042, 0.036, 0.042), material=bm, parent=root, coll=coll)
+        add('tail1', 'sphere', (0.046, -0.258, 1.618), rot=(0, 0.22, 0), scale=(0.038, 0.024, 0.066), material=bm, parent=root, coll=coll)
+        add('tail2', 'sphere', (-0.048, -0.256, 1.612), rot=(0, -0.24, 0), scale=(0.036, 0.024, 0.060), material=bm, parent=root, coll=coll)
     return {'root': root, 'armL': armL, 'armR': armR, 'foreL': foreL, 'foreR': foreR, 'mouth': f['mouth'], 'head': head_piv, 'name': name, 'scale': scale,
             'head_meshes': [o for o in head_piv.children]}
 
