@@ -493,7 +493,7 @@ for gx_ in (-0.889, -0.355, 0.252, 0.853):
 
 log('chars done')
 # ------------------------------------------------------------------ ink outlines (Freestyle, characters only)
-if not args.nostyle:
+if args.style:
     try:
         sc.render.use_freestyle = True
         sc.render.line_thickness_mode = 'ABSOLUTE'
