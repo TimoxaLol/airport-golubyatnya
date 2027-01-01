@@ -4,7 +4,7 @@ from mathutils import Euler, Vector
 from core import (add, empty, mat, tex_mat, skin_mat, dot_mat, stripe_mat, hx, sphere_mesh, cyl_mesh, cone_mesh,
                   torus_mesh, box_mesh, plane_mesh)
 
-SKIN = '#f9bfa0'
+SKIN = '#fcc3a4'
 SKIN_W = '#f4b494'
 BOOT = '#4a2f22'
 FUR = '#f4ead6'

@@ -87,19 +87,19 @@ TN = C.TEX_NORM
 SNOW_BRIGHT = tex_mat('snow_ref', 'snow_02', scale=0.85, tint='#fffaff', rough=0.68, rough_mul=0.72, nstr=0.13, value=2.45, space='world')
 SNOW_ROOF = tex_mat('snow_roof', 'snow_02', scale=0.9, tint='#ffffff', rough=0.70, rough_mul=0.76, nstr=0.13, value=2.90, space='world')
 LOG_BLUE = tex_mat('log_blue_ref', 'wood_table_worn', scale=1.35, tint='#315cbe', rough=0.58, rough_mul=0.86, nstr=0.80, space='world', value=2.5, norm=TN.get('wood_table_worn', 1.0), tint_sat=1.18)
-LOG_END = tex_mat('log_end', 'wood_table_worn', scale=2.2, tint='#4f7cdc', rough=0.55, rough_mul=0.86, nstr=0.7, space='world', value=2.8, norm=TN.get('wood_table_worn', 1.0), tint_sat=1.15)
+LOG_END = tex_mat('log_end', 'wood_table_worn', scale=2.2, tint='#3f6ccc', rough=0.55, rough_mul=0.86, nstr=0.7, space='world', value=2.45, norm=TN.get('wood_table_worn', 1.0), tint_sat=1.15)
 LOG_SIDE = tex_mat('log_side', 'wood_table_worn', scale=1.35, tint='#294a9e', rough=0.60, rough_mul=0.86, nstr=0.80, space='world', value=2.0, norm=TN.get('wood_table_worn', 1.0), tint_sat=1.1)
 GABLE_OR = tex_mat('gable_ref', 'wood_plank_wall', scale=1.0, tint='#f08a42', rough=0.62, rough_mul=0.95, nstr=0.30, space='world', rotz=math.pi / 2, value=2.9, norm=TN.get('wood_plank_wall', 0.55), tint_sat=1.12)
 WHITE = mat('white_ref', '#fdf6ec', 0.38, coat=0.3, spec=0.5)
 RED_TRIM = mat('red_trim', '#c8472e', 0.5, spec=0.4)
 DOOR_W = tex_mat('door_ref', 'wood_plank_wall', scale=1.9, tint='#cf5f28', rough=0.58, rough_mul=0.9, nstr=0.8, space='world', rotz=math.pi / 2, value=2.9, norm=TN.get('wood_plank_wall', 1.0), tint_sat=1.1)
 DOOR_DK = mat('door_dk', '#a84a1e', 0.7)
-BENCH_W = tex_mat('bench_ref', 'wood_table_worn', scale=2.3, tint='#c2622e', rough=0.52, rough_mul=0.82, nstr=0.5, space='world', value=2.6, norm=TN.get('wood_table_worn', 1.0), tint_sat=1.05)
-BENCH_W2 = tex_mat('bench_ref2', 'wood_table_worn', scale=2.3, tint='#9c4c22', rough=0.52, rough_mul=0.82, nstr=0.5, space='world', value=2.2, norm=TN.get('wood_table_worn', 1.0))
+BENCH_W = tex_mat('bench_ref', 'wood_table_worn', scale=2.3, tint='#c25a26', rough=0.50, rough_mul=0.82, nstr=0.5, space='world', value=2.8, norm=TN.get('wood_table_worn', 1.0), tint_sat=1.05)
+BENCH_W2 = tex_mat('bench_ref2', 'wood_table_worn', scale=2.3, tint='#96461e', rough=0.50, rough_mul=0.82, nstr=0.5, space='world', value=2.4, norm=TN.get('wood_table_worn', 1.0))
 BRICK = tex_mat('brick_ref', 'red_bricks_04', scale=3.2, tint='#ee5230', rough=0.7, rough_mul=0.9, nstr=0.5, space='world', rotz=0.0, value=2.9, norm=TN.get('red_bricks_04', 0.6), tint_sat=1.1)
-WIN_GLOW = mat('win_glow', '#ffd684', 0.4, emit='#ffc068', es=1.9)
-WIN_CORE = mat('win_core', '#fff2d2', 0.4, emit='#ffe6ac', es=4.0)
-CURTAIN = mat('curtain', '#fff3e6', 0.8, emit='#ffe0bc', es=0.75)
+WIN_GLOW = mat('win_glow', '#ffd684', 0.4, emit='#ffb455', es=2.3)
+WIN_CORE = mat('win_core', '#fff2d2', 0.4, emit='#ffdf9c', es=3.4)
+CURTAIN = mat('curtain', '#fff3e6', 0.8, emit='#ffd9ae', es=0.65)
 BULB = mat('bulb_ref', '#fff3d0', 0.3, emit='#ffedc0', es=30.0)
 ATTIC_BG = mat('attic_bg', '#8a4526', 0.8)
 TERRA = mat('terra', '#d65a2c', 0.7)
@@ -248,7 +248,7 @@ for k in range(15):
     bz = 2.235 + 0.025 * math.sin(k * 0.9) - 0.02 * ((k - 7) / 7.0) ** 2
     add('bulb', 'sphere', (bx, -0.34, bz), scale=(0.036, 0.030, 0.043), material=BULB, coll=coll)
     BULBS.append((bx, -0.40, bz))
-add('eave_cap', 'sphere', (XE_R - 0.06, Y_BAND + 0.22, Z_EAVE + 0.26), scale=(0.40, 0.52, 0.26), material=SNOW_ROOF, coll=coll)
+add('eave_cap', 'sphere', (XE_R - 0.12, Y_BAND + 0.24, Z_EAVE + 0.20), scale=(0.24, 0.42, 0.17), material=SNOW_ROOF, coll=coll)
 icicles(coll, None, (0.42, -0.66, 2.36), (0.86, -0.66, 2.27), 11, r=0.030, h=0.40, seed=5)
 icicles(coll, None, (0.88, -0.66, 2.25), (1.02, -0.66, 2.22), 4, r=0.024, h=0.20, seed=8)
 
@@ -449,6 +449,11 @@ pose_arm(g4, 'R', -0.64, 1.22, -0.80, -0.12); pose_arm(g4, 'L', -0.58, 0.02)
 # 5: small far granny behind the right fence
 g5 = make_grandma('g5', ccoll, (1.98, -4.25, 0.45), rotz=0.30, coat='#5a72c8', scarf='#ff9a2a', mitten='#ff9a2a', glasses=False, hair='#f4dfa6', smile=1, scale=0.40)
 pose_arm(g5, 'L', -0.10, 0.22); pose_arm(g5, 'R', -0.10, 0.22)
+
+SHADOW = mat('soft_shadow', '#5f5296', 0.95, alpha=0.26)
+add('sh_bench', 'sphere', (0.01, -5.72, 0.052), scale=(1.72, 0.52, 0.012), material=SHADOW, coll=coll)
+for gx_ in (-1.01, -0.47, 0.25, 0.91):
+    add('sh_g', 'sphere', (gx_, -6.02, 0.058), scale=(0.40, 0.30, 0.012), material=SHADOW, coll=coll)
 
 # ------------------------------------------------------------------ ink outlines (Freestyle, characters only)
 if not args.nostyle:
