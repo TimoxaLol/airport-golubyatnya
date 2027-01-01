@@ -1,5 +1,5 @@
 """Particles (snow / blizzard) and helpers (easing, visibility, camera)."""
-import bpy, math, random
+import bpy, math, random, os
 from mathutils import Vector, Euler, Matrix
 from core import mat
 
@@ -80,7 +80,7 @@ def set_cam(cam, pos, target, lens=32.0, roll=0.0):
 
 # ------------------------------------------------------------------ snow system (single mesh, camera-facing quads)
 class Snow:
-    def __init__(self, name, n=220, seed=7, box=(26.0, 20.0, 16.0), size=(0.017, 0.030), emission=0.55):
+    def __init__(self, name, n=220, seed=7, box=(26.0, 20.0, 16.0), size=(0.015, 0.026), emission=0.35):
         self.n = n; self.box = box; self.size = size
         rng = random.Random(seed)
         self.seed = [rng.random() for _ in range(n)]
@@ -91,7 +91,7 @@ class Snow:
         faces = [(4 * i, 4 * i + 1, 4 * i + 2, 4 * i + 3) for i in range(n)]
         me = bpy.data.meshes.new(name)
         me.from_pydata(verts, [], faces); me.update()
-        me.materials.append(mat('snow_particle', '#ffffff', 0.6, emit='#eef2ff', es=emission, spec=0.2))
+        me.materials.append(mat('snow_particle', '#ffffff', 0.6, emit='#f4f6ff', es=0.35, spec=0.2))
         self.obj = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(self.obj)
         self.obj.hide_render = True
         self.me = me
@@ -118,7 +118,7 @@ class Snow:
                     VS[4 * i + j] = Vector((0, 0, -60))
                 continue
             w = self.size[0] * self.sz[i]; h = self.size[1] * self.sz[i]
-            if streak > 0:
+            if streak > 0 and os.environ.get('V2_STREAK'):
                 v = (wv * self.spd[i] - Vector((0, 0, fall * self.spd[i])))
                 v = v.normalized()
                 hh = h * (1.0 + 14.0 * streak)
@@ -139,10 +139,13 @@ class Snow:
 
 # ------------------------------------------------------------------ v2: camera DOF + compositor glow
 def set_dof(cam, pos, aim, lens, fstop=None, scale=1.0):
+    """Clean, crisp render: DOF is OFF by default (reference look has sharp edges everywhere). V2_DOF=1 enables it."""
     import os
     cd = cam.data
     try:
-        cd.dof.use_dof = not os.environ.get('V2_NODOF')
+        cd.dof.use_dof = bool(os.environ.get('V2_DOF'))
+        if not cd.dof.use_dof:
+            return
         cd.dof.focus_distance = max(0.3, (Vector(aim) - Vector(pos)).length)
         cd.dof.aperture_blades = 7
         if fstop is None:
@@ -152,7 +155,11 @@ def set_dof(cam, pos, aim, lens, fstop=None, scale=1.0):
         print('dof', e)
 
 def setup_compositor(sc, threshold=1.15, strength=0.55, size=0.6):
-    """Subtle Fog Glow bloom; works on Blender 4.2 (scene.node_tree) and 5.x (compositing_node_group)."""
+    """Bloom is OFF by default (clean crisp look, no glow halos). V2_BLOOM=1 enables the subtle Fog Glow."""
+    import os
+    if not os.environ.get('V2_BLOOM'):
+        sc.render.use_compositing = False
+        return
     try:
         if hasattr(sc, 'compositing_node_group') and not hasattr(sc, 'node_tree'):
             ng = bpy.data.node_groups.new('comp', 'CompositorNodeTree')

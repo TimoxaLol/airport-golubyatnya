@@ -401,9 +401,15 @@ def _mix_mult(nt, src_socket, tint, fac=1.0):
     mx.inputs[7].default_value = tint
     return mx.outputs[2]
 
+# linear gains that bring each diffuse texture's mean luminance to ~0.13 (neutral gray) before tinting,
+# so tint colours stay vivid on painted logs/planks instead of turning muddy brown
+TEX_NORM = {'wood_table_worn': 3.1, 'wood_plank_wall': 3.3, 'bark_brown_02': 1.3, 'plank_flooring_02': 0.77,
+            'red_bricks_04': 2.1, 'faux_fur_geometric': 1.0, 'wool_boucle': 0.79, 'knitted_fleece': 1.64,
+            'metal_plate_02': 1.75, 'denim_fabric_03': 1.32, 'snow_02': 0.38}
+
 def tex_mat(name, asset, scale=1.0, tint=None, rough=0.65, rough_mul=1.0, metal=0.0,
             nstr=0.7, space='world', rotz=0.0, emit=None, es=0.0, coat=0.0, spec=0.4, value=1.0,
-            proj_blend=0.3, tint_sat=1.0, bump_extra=0.0):
+            proj_blend=0.3, tint_sat=1.0, bump_extra=0.0, norm=1.0):
     """PBR material from Poly Haven textures (diff + nor_gl + rough) with box projection.
     space='world' -> texture mapped in world metres (static sets); 'object' -> local coords (animated props/characters).
     tint multiplies the diffuse (normalised so its brightest channel is 1)."""
@@ -429,6 +435,12 @@ def tex_mat(name, asset, scale=1.0, tint=None, rough=0.65, rough_mul=1.0, metal=
         tx.projection = _proj; tx.projection_blend = proj_blend
         nt.links.new(v, tx.inputs['Vector'])
         col_out = tx.outputs['Color']
+        if norm != 1.0:
+            hn = nt.nodes.new('ShaderNodeHueSaturation')
+            hn.inputs['Saturation'].default_value = 0.0
+            hn.inputs['Value'].default_value = norm
+            nt.links.new(col_out, hn.inputs['Color'])
+            col_out = hn.outputs['Color']
         if tint is not None:
             tc = hx(tint) if isinstance(tint, str) else tint
             col_out = _mix_mult(nt, col_out, _scale_col(tc))

@@ -1,22 +1,23 @@
 """Sets and props (all procedural, toy-like stylised look of the reference)."""
 import bpy, math, random
 from mathutils import Vector, Euler
-from core import (add, empty, mat, tex_mat, skin_mat, dot_mat, stripe_mat, wood_mat, hx, sphere_mesh, cyl_mesh, cone_mesh,
+from core import (TEX_NORM, add, empty, mat, tex_mat, skin_mat, dot_mat, stripe_mat, wood_mat, hx, sphere_mesh, cyl_mesh, cone_mesh,
                   torus_mesh, box_mesh, plane_mesh, prism_mesh, make_grid_mesh, text_obj, set_mat, new_collection)
 
 WOOD = '#c07030'
 WOOD_D = '#8a4a1e'
-SNOW = tex_mat('snow', 'snow_02', scale=0.45, tint='#eef1fb', rough=0.88, rough_mul=0.95, nstr=0.6, value=1.3, space='world')
-SNOW_PLAIN = tex_mat('snow_plain', 'snow_02', scale=0.65, tint='#f2f4ff', nstr=0.4, value=1.3, space='world')
+SNOW = tex_mat('snow', 'snow_02', scale=0.85, tint='#fbf9ff', rough=0.75, rough_mul=0.8, nstr=0.2, value=1.85, space='world')
+SNOW_PLAIN = tex_mat('snow_plain', 'snow_02', scale=0.9, tint='#ffffff', nstr=0.14, value=1.85, space='world')
 WHITE = mat('white_paint', '#f5f1e8', 0.5, coat=0.25)
 WARM = mat('warm_bulb', '#ffd27a', 0.4, emit='#ffc266', es=30.0)
 WARM_SOFT = mat('warm_win', '#ffd58a', 0.5, emit='#ffbe66', es=6.5)
 DARK = mat('dark_hole', '#1a1320', 0.9)
 GLASS_DARK = mat('glass_dark', '#2a3550', 0.2)
 
-def PLOG(name, tint, scale=1.3, rotz=0.0, value=1.25, asset='wood_table_worn', nstr=1.0):
-    """PBR log/plank material tinted to a colour (world-space box projection)."""
-    return tex_mat('log_' + name, asset, scale=scale, tint=tint, rough=0.7, rough_mul=0.95, nstr=nstr, space='world', rotz=rotz, value=value)
+def PLOG(name, tint, scale=1.3, rotz=0.0, value=1.25, asset='wood_table_worn', nstr=0.8):
+    """PBR log/plank material tinted to a colour (world-space box projection, texture normalised so tints stay vivid)."""
+    return tex_mat('log_' + name, asset, scale=scale, tint=tint, rough=0.7, rough_mul=0.95, nstr=nstr, space='world', rotz=rotz, value=value,
+                   norm=TEX_NORM.get(asset, 1.0))
 
 def _bevel(o, w=0.06, seg=2):
     m = o.modifiers.new('bev', 'BEVEL'); m.width = w; m.segments = seg; m.limit_method = 'ANGLE'
@@ -30,43 +31,63 @@ def point_light(coll, name, loc, energy=80, color='#ffb060', radius=0.35):
 # ------------------------------------------------------------------ fir trees
 _FIRS = {}
 def fir_mesh(variant=0):
+    """Tall narrow fir: 8 jagged drooping green tiers, each crowned by an irregular two-ring snow pillow."""
     if variant in _FIRS:
         return _FIRS[variant]
-    tiers = [(1.15, 1.25, 0.15), (0.95, 1.15, 0.95), (0.76, 1.05, 1.75), (0.56, 0.95, 2.55), (0.36, 0.9, 3.35)]
+    rng = random.Random(1000 + variant * 17)
     vs, fs, mi = [], [], []
-    def cone(r, h, z, seg=12):
+    def tier_cone(r, h, z, k, seg, snow):
         base = len(vs)
+        ring = []
         for s in range(seg):
-            a = 2 * math.pi * s / seg
-            vs.append((math.cos(a) * r, math.sin(a) * r, z))
-        vs.append((0, 0, z + h))
-        for s in range(seg):
-            fs.append((base + s, base + (s + 1) % seg, base + seg)); mi.append(0)
-        fs.append(tuple(base + s for s in reversed(range(seg)))); mi.append(0)
-    def snowcap(r, h, z, seg=12):
-        base = len(vs)
-        r2 = r * 0.86
-        for s in range(seg):
-            a = 2 * math.pi * s / seg
-            vs.append((math.cos(a) * r2, math.sin(a) * r2, z + h * 0.34))
-        vs.append((0, 0, z + h + 0.03))
-        for s in range(seg):
-            fs.append((base + s, base + (s + 1) % seg, base + seg)); mi.append(1)
+            a = 2 * math.pi * s / seg + 0.17 * k
+            j = rng.random()
+            if snow:
+                rr = r * (0.80 + 0.26 * j); zz = z + h * 0.24 + 0.10 * (rng.random() - 0.5)
+            else:
+                rr = r * (0.80 + 0.22 * j); zz = z - 0.16 * rng.random()
+            ring.append((math.cos(a) * rr, math.sin(a) * rr, zz))
+        if snow:
+            # mid ring gives the snow cap a rounded pillow profile
+            mid = []
+            for s in range(seg):
+                a = 2 * math.pi * s / seg + 0.17 * k
+                rr = r * (0.40 + 0.16 * rng.random())
+                mid.append((math.cos(a) * rr, math.sin(a) * rr, z + h * (0.58 + 0.08 * rng.random())))
+            for p in ring: vs.append(p)
+            for p in mid: vs.append(p)
+            ap = len(vs); vs.append((0, 0, z + h + 0.07))
+            for s in range(seg):
+                n = (s + 1) % seg
+                fs.append((base + s, base + n, base + seg + n, base + seg + s)); mi.append(1)
+                fs.append((base + seg + s, base + seg + n, ap)); mi.append(1)
+        else:
+            for p in ring: vs.append(p)
+            ap = len(vs); vs.append((0, 0, z + h * 0.96))
+            for s in range(seg):
+                n = (s + 1) % seg
+                fs.append((base + s, base + n, ap)); mi.append(0)
     # trunk
     base = len(vs)
     for s in range(8):
         a = 2 * math.pi * s / 8
-        vs.append((math.cos(a) * 0.14, math.sin(a) * 0.14, 0.0))
-        vs.append((math.cos(a) * 0.11, math.sin(a) * 0.11, 0.6))
+        vs.append((math.cos(a) * 0.13, math.sin(a) * 0.13, -0.1))
+        vs.append((math.cos(a) * 0.10, math.sin(a) * 0.10, 0.8))
     for s in range(8):
         n = (s + 1) % 8
         fs.append((base + s * 2, base + n * 2, base + n * 2 + 1, base + s * 2 + 1)); mi.append(2)
-    for r, h, z in tiers:
-        cone(r, h, z); snowcap(r, h, z)
+    n_t = 8
+    for k in range(n_t):
+        u = k / (n_t - 1.0)
+        r = 1.10 * (1.0 - 0.84 * u) + 0.02
+        h = 1.02 - 0.12 * u
+        z = 0.10 + k * 0.57
+        tier_cone(r, h, z, k, 14, False)
+        tier_cone(r * 1.02, h, z + 0.02, k, 14, True)
     me = bpy.data.meshes.new('fir_%d' % variant)
     me.from_pydata(vs, [], fs); me.update()
-    pm = tex_mat('fir_green', 'faux_fur_geometric', scale=1.6, tint='#2a6a52', nstr=1.0, rough_mul=1.0, space='world', value=1.4)
-    me.materials.append(pm); me.materials.append(tex_mat('fir_snow', 'snow_02', scale=0.7, tint='#eef2ff', nstr=0.5, value=1.3, space='world')); me.materials.append(tex_mat('fir_trunk', 'bark_brown_02', scale=2.0, tint='#8a5a3a', nstr=1.0, value=1.6, space='world'))
+    pm = tex_mat('fir_green', 'faux_fur_geometric', scale=2.8, tint='#1c6a56', nstr=0.55, rough_mul=1.05, space='world', value=0.42, norm=1.0)
+    me.materials.append(pm); me.materials.append(tex_mat('fir_snow', 'snow_02', scale=0.8, tint='#f0f4ff', nstr=0.22, value=1.55, space='world')); me.materials.append(tex_mat('fir_trunk', 'bark_brown_02', scale=2.0, tint='#8a5a3a', nstr=1.0, value=1.6, space='world', norm=TEX_NORM.get('bark_brown_02', 1.0)))
     for p, m in zip(me.polygons, mi):
         p.material_index = m; p.use_smooth = True
     _FIRS[variant] = me
@@ -144,8 +165,8 @@ def izba(coll, name, loc=(0, 0, 0), rotz=0.0, wall='#3d6cc0', roof=WOOD, W=6.4, 
     add('ridge', 'cyl', (-W2 / 2 - 0.05, 0, wall_h + roof_h + 0.12), rot=(0, math.pi / 2, 0), scale=(0.2, 0.2, W2 + 0.1), material=SNOW, parent=root, coll=coll)
     # chimney
     cx = W * 0.26; cy = D * 0.22; cbase = wall_h + roof_h * 0.55
-    add('chimney', 'box', (cx, cy, cbase + 0.75), scale=(0.62, 0.62, 1.7), material=tex_mat('brick', 'red_bricks_04', scale=2.0, nstr=1.0, space='world', value=1.25), parent=root, coll=coll)
-    add('chimcap', 'box', (cx, cy, cbase + 1.66), scale=(0.76, 0.76, 0.14), material=tex_mat('brick_d', 'red_bricks_04', scale=2.0, nstr=1.0, space='world', tint='#b07a6a', value=0.9), parent=root, coll=coll)
+    add('chimney', 'box', (cx, cy, cbase + 0.75), scale=(0.62, 0.62, 1.7), material=tex_mat('brick', 'red_bricks_04', scale=2.0, nstr=1.0, space='world', value=1.25, norm=TEX_NORM.get('red_bricks_04', 1.0)), parent=root, coll=coll)
+    add('chimcap', 'box', (cx, cy, cbase + 1.66), scale=(0.76, 0.76, 0.14), material=tex_mat('brick_d', 'red_bricks_04', scale=2.0, nstr=1.0, space='world', tint='#b07a6a', value=0.9, norm=TEX_NORM.get('red_bricks_04', 1.0)), parent=root, coll=coll)
     _bevel(add('chimsnow', 'box', (cx, cy, cbase + 1.80), scale=(0.8, 0.8, 0.18), material=SNOW, parent=root, coll=coll), 0.08, 3)
     # gable wheel
     wy = -D / 2 - 0.04; wz = wall_h + roof_h * 0.42
@@ -196,10 +217,10 @@ def izba(coll, name, loc=(0, 0, 0), rotz=0.0, wall='#3d6cc0', roof=WOOD, W=6.4, 
 # ------------------------------------------------------------------ dovecote on a pole
 def dovecote(coll, name, loc=(0, 0, 0), rotz=0.0, h=4.3, scale=1.0, roof='#3f6fc8', body='#d9a05a'):
     root = empty(name, loc, (0, 0, rotz), coll=coll); root.scale = (scale, scale, scale)
-    add('pole', 'cyl', (0, 0, 0), scale=(0.11, 0.11, h), material=tex_mat('polewood', 'bark_brown_02', scale=1.8, tint='#b08050', nstr=1.0, space='world', value=1.6), parent=root, coll=coll)
+    add('pole', 'cyl', (0, 0, 0), scale=(0.11, 0.11, h), material=tex_mat('polewood', 'bark_brown_02', scale=1.8, tint='#b08050', nstr=1.0, space='world', value=1.6, norm=TEX_NORM.get('bark_brown_02', 1.0)), parent=root, coll=coll)
     add('pole_base', 'cone', (0, 0, 0), scale=(0.28, 0.28, 0.3), material=SNOW, parent=root, coll=coll).data = cone_mesh(r_top=0.6)
     z0 = h - 0.15
-    add('chamber', 'box', (0, 0, z0 + 0.48), scale=(1.25, 1.05, 0.96), material=tex_mat('dove_body_' + body, 'plank_flooring_02', scale=2.2, tint=body, nstr=1.0, space='world', value=1.15), parent=root, coll=coll)
+    add('chamber', 'box', (0, 0, z0 + 0.48), scale=(1.25, 1.05, 0.96), material=tex_mat('dove_body_' + body, 'plank_flooring_02', scale=2.2, tint=body, nstr=1.0, space='world', value=1.15, norm=TEX_NORM.get('plank_flooring_02', 1.0)), parent=root, coll=coll)
     add('cfloor', 'box', (0, 0, z0 - 0.02), scale=(1.55, 1.35, 0.12), material=mat('roof_' + roof, roof, 0.6), parent=root, coll=coll)
     # gable roof
     add('droof', prism_mesh(), (0, 0, z0 + 0.94), scale=(1.55, 1.45, 0.62), material=mat('roof_' + roof, roof, 0.6), parent=root, coll=coll)
@@ -214,10 +235,10 @@ def dovecote(coll, name, loc=(0, 0, 0), rotz=0.0, h=4.3, scale=1.0, roof='#3f6fc
 
 def mini_pole(coll, name, loc=(0, 0, 0), rotz=0.0, h=3.3, roof='#d05050', body='#d9a05a', scale=1.0):
     root = empty(name, loc, (0, 0, rotz), coll=coll); root.scale = (scale, scale, scale)
-    add('pole', 'cyl', (0, 0, 0), scale=(0.10, 0.10, h), material=tex_mat('polewood', 'bark_brown_02', scale=1.8, tint='#b08050', nstr=1.0, space='world', value=1.6), parent=root, coll=coll)
+    add('pole', 'cyl', (0, 0, 0), scale=(0.10, 0.10, h), material=tex_mat('polewood', 'bark_brown_02', scale=1.8, tint='#b08050', nstr=1.0, space='world', value=1.6, norm=TEX_NORM.get('bark_brown_02', 1.0)), parent=root, coll=coll)
     add('pole_base', 'cone', (0, 0, 0), scale=(0.26, 0.26, 0.28), material=SNOW, parent=root, coll=coll).data = cone_mesh(r_top=0.6)
     z0 = h - 0.1
-    add('chamber', 'box', (0, 0, z0 + 0.36), scale=(0.92, 0.82, 0.72), material=tex_mat('dove_body_' + body, 'plank_flooring_02', scale=2.2, tint=body, nstr=1.0, space='world', value=1.15), parent=root, coll=coll)
+    add('chamber', 'box', (0, 0, z0 + 0.36), scale=(0.92, 0.82, 0.72), material=tex_mat('dove_body_' + body, 'plank_flooring_02', scale=2.2, tint=body, nstr=1.0, space='world', value=1.15, norm=TEX_NORM.get('plank_flooring_02', 1.0)), parent=root, coll=coll)
     add('droof', prism_mesh(), (0, 0, z0 + 0.70), scale=(1.15, 1.1, 0.5), material=mat('roof_' + roof, roof, 0.6), parent=root, coll=coll)
     add('dsnow', 'box', (0, -0.30, z0 + 0.99), rot=(0.69, 0, 0), scale=(1.2, 0.72, 0.13), material=SNOW, parent=root, coll=coll)
     add('dsnow', 'box', (0, 0.30, z0 + 0.99), rot=(-0.69, 0, 0), scale=(1.2, 0.72, 0.13), material=SNOW, parent=root, coll=coll)
@@ -226,7 +247,7 @@ def mini_pole(coll, name, loc=(0, 0, 0), rotz=0.0, h=3.3, roof='#d05050', body='
 
 def bench(coll, loc, rotz=0.0, n=3, seed=5):
     root = empty('bench', loc, (0, 0, rotz), coll=coll)
-    bm_ = tex_mat('benchwood', 'wood_table_worn', scale=1.7, tint='#d08a4a', nstr=1.0, space='world', value=1.3)
+    bm_ = tex_mat('benchwood', 'wood_table_worn', scale=1.7, tint='#d08a4a', nstr=1.0, space='world', value=1.3, norm=TEX_NORM.get('wood_table_worn', 1.0))
     for i in range(n):
         add('plank', 'box', (0, i * 0.19 - 0.19, 0.78), scale=(3.6, 0.17, 0.07), material=bm_, parent=root, coll=coll)
     for i in range(2):
@@ -238,7 +259,7 @@ def bench(coll, loc, rotz=0.0, n=3, seed=5):
 
 def fence(coll, parent, p0, p1, n, h=1.15):
     p0 = Vector(p0); p1 = Vector(p1)
-    fw = tex_mat('fencewood', 'wood_plank_wall', scale=2.0, tint='#c88850', nstr=1.0, space='world', rotz=math.pi / 2, value=1.35)
+    fw = tex_mat('fencewood', 'wood_plank_wall', scale=2.0, tint='#c88850', nstr=1.0, space='world', rotz=math.pi / 2, value=1.35, norm=TEX_NORM.get('wood_plank_wall', 1.0))
     d = (p1 - p0); ang = math.atan2(d.y, d.x)
     add('rail', 'box', ((p0.x + p1.x) / 2, (p0.y + p1.y) / 2, h * 0.62), rot=(0, 0, ang), scale=(d.length, 0.07, 0.12), material=fw, parent=parent, coll=coll)
     for i in range(n):
@@ -269,8 +290,8 @@ def woodpile(coll, loc, rotz=0.0, rows=4, per_row=5, seed=1, parent=None):
     """Neat stack of birch/firewood logs under a snow cap."""
     rng = random.Random(seed)
     root = empty('woodpile', loc, (0, 0, rotz), coll=coll, parent=parent)
-    lm = tex_mat('firewood', 'bark_brown_02', scale=3.0, tint='#c89060', nstr=1.0, space='world', value=1.6)
-    em = tex_mat('firewood_end', 'wood_table_worn', scale=5.0, tint='#f0c890', nstr=0.8, space='world', value=1.4)
+    lm = tex_mat('firewood', 'bark_brown_02', scale=3.0, tint='#c89060', nstr=1.0, space='world', value=1.6, norm=TEX_NORM.get('bark_brown_02', 1.0))
+    em = tex_mat('firewood_end', 'wood_table_worn', scale=5.0, tint='#f0c890', nstr=0.8, space='world', value=1.4, norm=TEX_NORM.get('wood_table_worn', 1.0))
     for r in range(rows):
         n = per_row - (r % 2)
         for i in range(n):
@@ -286,7 +307,7 @@ def woodpile(coll, loc, rotz=0.0, rows=4, per_row=5, seed=1, parent=None):
 def lantern(coll, loc, h=2.3, energy=0.0, name='lantern', color='#ffb45a'):
     """Wooden post with a warm glowing glass lantern (emissive; optional point light)."""
     root = empty(name, loc, (0, 0, 0), coll=coll)
-    pw = tex_mat('polewood', 'bark_brown_02', scale=1.8, tint='#b08050', nstr=1.0, space='world', value=1.6)
+    pw = tex_mat('polewood', 'bark_brown_02', scale=1.8, tint='#b08050', nstr=1.0, space='world', value=1.6, norm=TEX_NORM.get('bark_brown_02', 1.0))
     add('ln_post', 'cyl', (0, 0, 0), scale=(0.075, 0.075, h), material=pw, parent=root, coll=coll)
     add('ln_base', 'cone', (0, 0, 0), scale=(0.22, 0.22, 0.26), material=SNOW, parent=root, coll=coll).data = cone_mesh(r_top=0.55)
     add('ln_arm', 'box', (0.22, 0, h - 0.12), scale=(0.56, 0.07, 0.07), material=pw, parent=root, coll=coll)

@@ -20,16 +20,17 @@ SHOTS = []
 # ------------------------------------------------------------------ moods
 # v2 moods: art-directed gradient sky for the camera + Poly Haven HDRI for ambient light/reflections.
 MOODS = {
-    'dusk':      dict(zen='#26286e', mid='#c0568c', hor='#ff9460', ws=1.0, hdr='qwantani_sunset_puresky.hdr', rotz=math.radians(20), hsat=1.0, hval=1.0, hs=0.55,
-                      sun='#ffb47a', se=3.6, sr=(62, 0, -42), fill='#7a8cff', fe=0.5, exp=0.40, cloud='#ffd9c0', cl=0.95),
-    'dusk_late': dict(zen='#181850', mid='#7a3478', hor='#ff7a68', ws=0.9, hdr='qwantani_dusk_2_puresky.hdr', rotz=math.radians(60), hsat=1.1, hval=0.85, hs=0.50,
-                      sun='#ff9a70', se=3.1, sr=(66, 0, -42), fill='#6a7dff', fe=0.45, exp=0.45, cloud='#f0a8b0', cl=0.9),
-    'blizzard':  dict(zen='#6a7ab0', mid='#98a4d0', hor='#dfe4f4', ws=1.0, hdr='snow_field_puresky.hdr', rotz=math.radians(40), hsat=0.8, hval=1.15, hs=0.80,
-                      sun='#d6deff', se=2.6, sr=(58, 0, -32), fill='#8a9aff', fe=0.6, exp=0.50, cloud='#ffffff', cl=0.95),
-    'night':     dict(zen='#0c143e', mid='#1e2e64', hor='#4a5ea4', ws=0.95, hdr='qwantani_night_puresky.hdr', rotz=math.radians(30), hsat=1.0, hval=1.3, hs=0.80,
-                      sun='#a8b8ff', se=2.4, sr=(64, 0, -35), fill='#6a7aff', fe=0.55, exp=0.80, cloud='#5a6ea8', cl=0.85),
-    'dawn':      dict(zen='#3a5cb8', mid='#ff9a8e', hor='#ffd28e', ws=1.0, hdr='qwantani_dawn_puresky.hdr', rotz=math.radians(200), hsat=1.0, hval=1.0, hs=0.60,
-                      sun='#ffb070', se=3.8, sr=(72, 0, -55), fill='#9aa8ff', fe=0.5, exp=0.40, cloud='#fff0dc', cl=0.95),
+    # Reference palette (ref1/ref2/ref4): periwinkle-violet zenith, pink-lilac middle, rose-lilac horizon (no orange).
+    'dusk':      dict(zen='#6a68ea', mid='#c884e4', hor='#ffa6d4', ws=1.15, hdr='qwantani_sunset_puresky.hdr', rotz=math.radians(20), hsat=1.25, hval=1.22, hs=0.52,
+                      sun='#ffe2d2', se=7.2, sr=(56, 0, -42), fill='#a8b4ff', fe=0.55, exp=0.62, cloud='#f7c4ea', cl=0.62),
+    'dusk_late': dict(zen='#625fe2', mid='#bd7edc', hor='#ff9cd2', ws=1.15, hdr='qwantani_dusk_2_puresky.hdr', rotz=math.radians(60), hsat=1.25, hval=1.2, hs=0.5,
+                      sun='#ffdccc', se=6.8, sr=(58, 0, -44), fill='#a4b0ff', fe=0.55, exp=0.62, cloud='#f2b8e2', cl=0.62),
+    'blizzard':  dict(zen='#7077ec', mid='#bc8ae4', hor='#ffaed6', ws=1.15, hdr='snow_field_puresky.hdr', rotz=math.radians(40), hsat=1.25, hval=1.18, hs=0.52,
+                      sun='#ffeedf', se=6.6, sr=(52, 0, -34), fill='#b0b8ff', fe=0.6, exp=0.62, cloud='#f8cce8', cl=0.58),
+    'night':     dict(zen='#4742b4', mid='#8e58cc', hor='#ff9aba', ws=1.15, hdr='qwantani_night_puresky.hdr', rotz=math.radians(30), hsat=1.3, hval=1.9, hs=0.72,
+                      sun='#ffd4c2', se=4.2, sr=(58, 0, -40), fill='#98a0ff', fe=0.75, exp=0.74, cloud='#9a68d0', cl=0.42),
+    'dawn':      dict(zen='#6b6bea', mid='#d488d8', hor='#ffa6ca', ws=1.15, hdr='qwantani_dawn_puresky.hdr', rotz=math.radians(200), hsat=1.2, hval=1.2, hs=0.52,
+                      sun='#ffe0d2', se=7.0, sr=(60, 0, -50), fill='#a8b4ff', fe=0.55, exp=0.62, cloud='#ffc0e0', cl=0.64),
 }
 
 def _snow(name, n, seed=7, box=(26.0, 20.0, 16.0)):
@@ -69,9 +70,9 @@ def setup_stage():
         pass
     nt.links.new(cmap.outputs['Vector'], cn.inputs['Vector'])
     cramp = nt.nodes.new('ShaderNodeValToRGB'); cramp.name = 'CLOUD_RAMP'
-    cramp.color_ramp.elements[0].position = 0.44; cramp.color_ramp.elements[1].position = 0.62
+    cramp.color_ramp.elements[0].position = 0.46; cramp.color_ramp.elements[1].position = 0.72
     nt.links.new(cn.outputs['Fac'], cramp.inputs['Fac'])
-    hmask = nt.nodes.new('ShaderNodeMapRange'); hmask.inputs['From Min'].default_value = 0.0; hmask.inputs['From Max'].default_value = 0.40
+    hmask = nt.nodes.new('ShaderNodeMapRange'); hmask.inputs['From Min'].default_value = 0.0; hmask.inputs['From Max'].default_value = 0.55
     nt.links.new(sep.outputs['Z'], hmask.inputs['Value'])
     cmul = nt.nodes.new('ShaderNodeMath'); cmul.operation = 'MULTIPLY'
     nt.links.new(cramp.outputs['Color'], cmul.inputs[0]); nt.links.new(hmask.outputs['Result'], cmul.inputs[1])
@@ -103,7 +104,7 @@ def setup_stage():
             env.image = im0
     except Exception as e:
         print('env init', e)
-    sd = bpy.data.lights.new('sun', 'SUN'); sd.angle = math.radians(9)
+    sd = bpy.data.lights.new('sun', 'SUN'); sd.angle = math.radians(2.6)
     so = bpy.data.objects.new('sun', sd); sc.collection.objects.link(so)
     fd = bpy.data.lights.new('fill', 'SUN'); fd.angle = math.radians(40); fd.use_shadow = False
     fo = bpy.data.objects.new('fill', fd); sc.collection.objects.link(fo)
@@ -156,12 +157,21 @@ def place(ch, setn, x, y, z=0.0, rotz=0.0, lx=0.0, ly=0.0, dz=0.0):
     ch['root'].rotation_euler = Euler((lx, ly, rotz))
 
 def arm(ch, side, rx=0.0, out=0.22):
+    """Shoulder rotation + adaptive elbow: hanging arm folds the hand in front of the waist; raised arm bends the
+    forearm upward so waves / cheers look alive instead of stiff sticks."""
     sx = 1.0 if side == 'L' else -1.0
     (ch['armL'] if side == 'L' else ch['armR']).rotation_euler = Euler((rx, -sx * out, 0.0))
+    fore = ch.get('foreL' if side == 'L' else 'foreR')
+    if fore is not None:
+        k = smooth(clamp((out - 0.65) / 0.75))
+        if ch.get('name') == 'styopa':
+            fore.rotation_euler = Euler((lerp(-0.60, -0.30, k), sx * lerp(0.40, -0.50, k), 0.0))
+        else:
+            fore.rotation_euler = Euler((lerp(-1.05, -0.30, k), sx * lerp(0.62, -0.50, k), 0.0))
 
 def mouth(ch, op):
     op = clamp(op)
-    ch['mouth'].scale = (0.072 + 0.05 * op, 0.032, 0.03 + 0.105 * op)
+    ch['mouth'].scale = (0.042 + 0.026 * op, 0.022, 0.018 + 0.062 * op)
 
 def pg_head(dx, dy):
     return math.atan2(dx, -dy)
@@ -199,6 +209,16 @@ def set_on(objs, on):
 def set_terminal(on):
     set_on(H['A']['_term'], on)
 
+def show_bell(swing=0.0):
+    """grounded bell assembly (post + bracket + chain + bell) in the yard shots before the terminal covers it"""
+    A = H['A']
+    set_on(A['bell_post'], True)
+    set_on(A['bell_root'], True)
+    A['bell_root'].location = P('A', 3.28, 5.78, 2.97)
+    A['bell'].rotation_euler = Euler((swing, 0, 0))
+    for r in A['bell_rings']:
+        vis(r, False)
+
 def hide_chars(names):
     for n in names:
         o = bpy.data.objects.get(n)
@@ -222,6 +242,8 @@ def A_base(term=False, cast=True, term3=False):
     vis(A['tower_lamp'], False)
     set_on(A['bell_root'], False)
     set_on(A['bell_rings'], False)
+    if 'bell_post' in A:
+        set_on(A['bell_post'], False)
     vis(A['flag_root'], False); vis(A['sock_root'], False)
     vis(A['wb'], False)
     set_on(A['poles'], False)
@@ -255,7 +277,7 @@ def granny_idle(g, setn, x, y, z=0.0, rotz=0.0, t=0.0):
 
 def cheer(g, t, ph=0.0, amp=1.0, y0=0.0):
     w = abs(math.sin(t * 7.5 + ph))
-    arm(g, 'L', -0.25, 0.24 + 1.7 * amp * (0.55 + 0.45 * w)); arm(g, 'R', -0.25, 0.24 + 1.7 * amp * (0.55 + 0.45 * math.sin(t * 7.5 + ph + 1.2)))
+    arm(g, 'L', -0.25, 0.24 + 2.02 * amp * (0.55 + 0.45 * w)); arm(g, 'R', -0.25, 0.24 + 2.02 * amp * (0.55 + 0.45 * math.sin(t * 7.5 + ph + 1.2)))
     g['root'].rotation_euler.z = (g['_rotz'] if '_rotz' in g else g['root'].rotation_euler.z)
     return w
 
@@ -266,8 +288,8 @@ def init_extras(font):
     A['_term'] = term_objects()
     # four snow caps + drift burying the grannies waiting in the blizzard (A)
     X['caps'] = []
-    for i in range(4):
-        o = C.add('snowcap_%d' % i, 'sphere', P('A', -3.1 + i * 0.62, 2.5, 1.95 - (i % 2) * 0.12), scale=(0.44, 0.42, 0.32), material=S.SNOW, coll=cA)
+    for i in range(6):
+        o = C.add('snowcap_%d' % i, 'sphere', P('A', -3.3 + i * 0.82, 2.35, 1.95), scale=(0.40, 0.38, 0.30), material=S.SNOW, coll=cA)
         vis(o, False); X['caps'].append(o)
     X['bury'] = C.add('bury_mound', 'sphere', P('A', -2.2, 2.5, 0.12), scale=(1.75, 1.35, 0.95), material=S.SNOW, coll=cA)
     vis(X['bury'], False)
@@ -279,12 +301,12 @@ def init_extras(font):
         vis(o, False); X['waves'].append(o)
     # fireworks pool: 7 bursts x 20 particles
     X['fw'] = []
-    fwcols = ['#ff5a8a', '#ffd24a', '#6ae0ff', '#8aff8a', '#ffffff', '#ff9a3a', '#c88aff']
+    fwcols = ['#ff2a6e', '#ffb81e', '#1ec4ff', '#46e05a', '#ff66c8', '#ff7418', '#9c5cff']
     for b in range(7):
         burst = []
         for k in range(20):
             o = C.add('fw_%d_%d' % (b, k), 'sphere', (0, 0, 0), scale=(0.16, 0.16, 0.16),
-                      material=C.mat('fw_' + fwcols[b], fwcols[b], 0.4, emit=fwcols[b], es=7.0), coll=cA)
+                      material=C.mat('fw_' + fwcols[b], fwcols[b], 0.4, emit=fwcols[b], es=2.4), coll=cA)
             vis(o, False); burst.append(o)
         X['fw'].append(burst)
     # extra dovecote poles in the yard (so «на каждом столбе» reads well)
@@ -301,8 +323,14 @@ def init_extras(font):
     C.add('sc_handle', 'torus', (0, 0, 0.68), scale=(0.14, 0.14, 0.25), material=C.mat('tire', '#1d1a22', 0.8), parent=sk, coll=cA)
     X['suitcase'] = sk
     # "РЕЙС ОТМЕНЁН" board for the epilogue
-    cs = W.sign_board(cA, 'a_cancel_sign', P('A', 3.0, 2.55, 2.05), text='РЕЙС ОТМЕНЁН', size=0.40, font=font, w=4.9, h=0.92,
+    cs = W.sign_board(cA, 'a_cancel_sign', P('A', 3.0, 2.45, 2.05), text='РЕЙС ОТМЕНЁН', size=0.40, font=font, w=4.9, h=0.92,
                       board_col='#b02a2a', text_col='#fff0d8', text_emit=2.4)
+    # two wooden posts + snow-covered feet so the board stands on the ground (child coords: x=right, y=up, z=-front)
+    pw_m = S.PLOG('cs_post', '#b0642c', scale=1.5, value=1.3, asset='wood_plank_wall')
+    for k, dx in enumerate((-1.75, 1.75)):
+        C.add('cs_post_%d' % k, 'box', (dx, -1.05, -0.08), scale=(0.15, 2.04, 0.15), material=pw_m, parent=cs['root'], coll=cA)
+        C.add('cs_foot_%d' % k, 'box', (dx, -2.03, -0.08), scale=(0.42, 0.14, 0.52), material=S.SNOW, parent=cs['root'], coll=cA)
+    C.add('cs_bar', 'box', (0, -1.96, -0.08), scale=(3.9, 0.12, 0.18), material=pw_m, parent=cs['root'], coll=cA)
     X['cancel_sign'] = cs
     # whispering grannies in set B
     X['whisp'] = []
@@ -316,55 +344,30 @@ def init_extras(font):
     for k in 'ABDE':
         for o in COL[k].objects:
             BASES.rec(o)
-    # ---------------- v2: glowing green holographic blueprint overlays for the build moments
+    # ---------------- v2: glowing holographic overlays were floating with no support -> disabled (V2_HOLO=1 re-enables for test)
     X['holo'] = {}
     HZ = X['holo']
-    # S3 poles
-    s3p = [(-2.4, 3.4, 1.5), (8.3, 4.6, 2.05), (-8.6, 3.0, 2.55), (-12.4, 3.0, 3.05), (0.9, 0.9, 3.5), (11.6, 2.8, 3.85)]
-    HZ['s3'] = []
-    for i, (px, py, g) in enumerate(s3p):
-        pn = holo.panel('holo_s3_p%d' % i, cA, P('A', px + 0.98, py - 0.3, 2.05), 1.05, 2.6, rot=(math.pi / 2, 0, 0.3), nx=4, ny=7)
-        rg = holo.ring('holo_s3_r%d' % i, cA, P('A', px, py, 0.16), 0.85, 0.03)
-        HZ['s3'].append((pn, rg))
-    # S9 flag + windsock (set D, roof of izba 1)
-    HZ['s9'] = [
-        holo.panel('holo_s9_flag', cD, P('D', -3.1, 10.3, 6.15), 0.95, 2.3, rot=(math.pi / 2, 0, 0.12), nx=4, ny=6),
-        holo.panel('holo_s9_sock', cD, P('D', -1.35, 10.3, 6.15), 0.95, 2.3, rot=(math.pi / 2, 0, -0.12), nx=4, ny=6),
-    ]
-    # S11 wings on the wheelbarrow
-    HZ['s11'] = [
-        holo.panel('holo_s11_l', cA, P('A', -3.15, 2.25, 1.6), 1.0, 1.9, rot=(math.pi / 2, 0, 0.28), nx=4, ny=6),
-        holo.panel('holo_s11_r', cA, P('A', -0.05, 2.25, 1.6), 1.0, 1.9, rot=(math.pi / 2, 0, 0.28), nx=4, ny=6),
-        holo.ring('holo_s11_ring', cA, P('A', -1.6, 2.6, 0.14), 1.15, 0.03),
-    ]
-    # S13 terminal
-    HZ['s13'] = [
-        holo.panel('holo_s13_l', cA, P('A', 3.0 - 5.5, 2.0, 2.15), 1.3, 3.0, rot=(math.pi / 2, 0, 0.04), nx=4, ny=8),
-        holo.panel('holo_s13_r', cA, P('A', 3.0 + 5.5, 2.0, 2.15), 1.3, 3.0, rot=(math.pi / 2, 0, -0.04), nx=4, ny=8),
-        holo.panel('holo_s13_top', cA, P('A', 3.0, 2.25, 6.15), 8.6, 1.2, rot=(math.pi / 2, 0, 0.0), nx=12, ny=3),
-        holo.ring('holo_s13_ring1', cA, P('A', 3.0, 6.0, 0.22), 6.2, 0.05),
-        holo.ring('holo_s13_ring2', cA, P('A', 3.0, 6.0, 0.24), 4.2, 0.04),
-    ]
-    # S16 fan (set E)
-    HZ['s16'] = [
-        holo.panel('holo_s16_l', cE, P('E', 2.1, 1.55, 1.65), 1.15, 2.2, rot=(math.pi / 2, 0, -0.2), nx=4, ny=6),
-        holo.panel('holo_s16_r', cE, P('E', 4.9, 1.6, 1.65), 1.15, 2.2, rot=(math.pi / 2, 0, -0.05), nx=4, ny=6),
-        holo.ring('holo_s16_ring', cE, P('E', 3.5, 1.3, 0.05), 0.9, 0.03),
-    ]
-    # S21 tower
-    HZ['s21'] = [
-        holo.panel('holo_s21_main', cA, P('A', -5.7, 16.9, 5.0), 2.1, 8.2, rot=(math.pi / 2, 0, -0.45), nx=4, ny=12),
-        holo.panel('holo_s21_left', cA, P('A', -13.3, 16.3, 3.7), 1.5, 5.2, rot=(math.pi / 2, 0, -0.05), nx=4, ny=9),
-        holo.ring('holo_s21_ring1', cA, P('A', -9.2, 17.8, 0.3), 3.4, 0.05),
-        holo.ring('holo_s21_ring2', cA, P('A', -9.2, 17.8, 0.32), 2.2, 0.04),
-    ]
-    # S22 duty-free + baggage belt
-    HZ['s22'] = [
-        holo.panel('holo_s22_df', cA, P('A', -2.9, 2.15, 3.6), 3.3, 1.05, rot=(math.pi / 2, 0, 0.1), nx=9, ny=3),
-        holo.ring('holo_s22_rdf', cA, P('A', -2.9, 3.0, 0.07), 2.3, 0.04),
-        holo.panel('holo_s22_belt', cA, P('A', 6.4, 2.25, 2.8), 3.9, 1.0, rot=(math.pi / 2, 0, 0.08), nx=10, ny=3),
-        holo.ring('holo_s22_rbelt', cA, P('A', 6.4, 2.85, 0.09), 2.6, 0.04),
-    ]
+    if os.environ.get('V2_HOLO'):
+        s3p = [(-2.4, 3.4, 1.5), (8.3, 4.6, 2.05), (-8.6, 3.0, 2.55), (-12.4, 3.0, 3.05), (0.9, 0.9, 3.5), (11.6, 2.8, 3.85)]
+        HZ['s3'] = []
+        for i, (px, py, g) in enumerate(s3p):
+            pn = holo.panel('holo_s3_p%d' % i, cA, P('A', px + 0.98, py - 0.3, 2.05), 1.05, 2.6, rot=(math.pi / 2, 0, 0.3), nx=4, ny=7)
+            rg = holo.ring('holo_s3_r%d' % i, cA, P('A', px, py, 0.16), 0.85, 0.03)
+            HZ['s3'].append((pn, rg))
+        HZ['s9'] = []
+        HZ['s11'] = []
+        HZ['s13'] = []
+        HZ['s16'] = []
+        HZ['s21'] = []
+        HZ['s22'] = []
+    else:
+        HZ['s3'] = [(None, None)] * 6
+        HZ['s9'] = [None, None]
+        HZ['s11'] = [None, None, None]
+        HZ['s13'] = [None, None, None, None, None]
+        HZ['s16'] = [None, None, None]
+        HZ['s21'] = [None, None, None, None]
+        HZ['s22'] = [None, None, None, None]
     X['always_hidden'] = [o.name for o in bpy.data.objects if o.name.startswith('e_b3hanger') or o.name.startswith('e_bhanger') or o.name.startswith('holo_')]
     for n in X['always_hidden']:
         bpy.data.objects[n].hide_render = True
@@ -482,8 +485,8 @@ def s3_upd(lt, t, d, u):
     place(A['styopa'], 'A', x, y, 0.0, rotz=-0.2 + 0.25 * math.sin(lt * 3.0), dz=bobz)
     # right arm points up at the latest pole
     wave = 0.12 * math.sin(lt * 9.0)
-    arm(A['styopa'], 'R', -0.35, 0.24 + 1.75 + wave); arm(A['styopa'], 'L', 0.1, 0.26)
-    mouth(A['styopa'], 0.15 + 0.25 * abs(math.sin(lt * 5.0)) if lt < 4.2 else 0.1)
+    arm(A['styopa'], 'R', -0.35, 0.24 + 2.05 + wave); arm(A['styopa'], 'L', 0.1, 0.26)
+    mouth(A['styopa'], 0.05)
     # bench grannies watch & clap at the end
     for i, g in enumerate(A['grannies']):
         gx, gy = [(-7.4, 5.0), (-6.45, 5.05), (-5.5, 5.0)][i]
@@ -501,8 +504,8 @@ def s3_upd(lt, t, d, u):
         pg_fly(p, t, c, 5.5 + 0.4 * (A['pg'].index(p) % 3), 3.6, 0, w=1.5, ph=A['pg'].index(p) * 0.9, bank=0.25, amp=0.9, f=15.0, bob=0.35)
 
 shot('s3_every_pole', 'A', 4.90, 9.65,
-     P('A', 1.6, -8.0, 2.4), P('A', -0.6, 6.2, 3.9), P('A', 0.6, -5.6, 2.6), P('A', -0.6, 6.2, 4.0),
-     lens=26, mood='dusk', snow={'count': 0.4, 'wind': (0.4, 0.1), 'fall': 0.75},
+     P('A', 1.6, -6.0, 2.3), P('A', -0.6, 5.0, 3.5), P('A', 0.7, -3.9, 2.35), P('A', -0.5, 4.6, 3.3),
+     lens=25, lens1=24, mood='dusk', snow={'count': 0.4, 'wind': (0.4, 0.1), 'fall': 0.75},
      enter=s3_enter, upd=s3_upd)
 
 # ---- S4 (9.90–12.00) Letters fly all over the village
@@ -548,9 +551,9 @@ def s5_upd(lt, t, d, u):
     lean = smooth(clamp(lt / 0.65)) * (1.0 - 0.85 * surprise)
     whisper = 1.0 - surprise
     for i, g in enumerate((g0, g1)):
-        gx = 1.45 if i == 0 else 2.65
+        gx = 1.02 if i == 0 else 2.84
         sgn = 1.0 if i == 0 else -1.0
-        place(g, 'B', gx, 7.2, 0.0, rotz=sgn * 0.25, ly=sgn * 0.20 * lean + sgn * -0.08 * surprise, dz=0.02 * math.sin(t * 2.3 + i))
+        place(g, 'B', gx, 7.2, 0.0, rotz=sgn * 0.16, ly=sgn * 0.13 * lean + sgn * -0.05 * surprise, dz=0.02 * math.sin(t * 2.3 + i))
         arm(g, 'L' if i == 1 else 'R', -1.25 * lean - 0.1, 0.45 * lean + 0.22)
         arm(g, 'R' if i == 1 else 'L', 0.1, 0.24 + 0.5 * surprise)
         mouth(g, (0.12 + 0.22 * abs(math.sin(lt * 22.0 + i * 1.4))) * whisper + 0.65 * surprise)
@@ -560,7 +563,7 @@ def s5_upd(lt, t, d, u):
     vis(p['root'], show)
     if show:
         k = clamp((lt - 0.95) / 0.72)
-        a = Vector(P('B', -2.2, 9.4, 3.3)); b = Vector(P('B', 2.05, 7.25, 1.72)); c = Vector(P('B', 6.2, 2.6, 2.9))
+        a = Vector(P('B', -2.2, 9.4, 3.3)); b = Vector(P('B', 1.93, 7.25, 1.72)); c = Vector(P('B', 6.2, 2.6, 2.9))
         pos = a * (1 - k) ** 2 + b * (2 * k * (1 - k)) + c * k * k
         k2 = clamp(k + 0.03)
         pos2 = a * (1 - k2) ** 2 + b * (2 * k2 * (1 - k2)) + c * k2 * k2
@@ -570,8 +573,8 @@ def s5_upd(lt, t, d, u):
             p['letter'].hide_render = False
 
 shot('s5_secret', 'B', 12.00, 14.40,
-     P('B', 2.05, 2.9, 2.25), P('B', 2.05, 7.25, 1.72), P('B', 2.05, 3.8, 2.22), P('B', 2.05, 7.25, 1.78),
-     lens=44, mood='dusk_late', snow={'count': 0.35, 'wind': (0.45, 0.1), 'fall': 0.7},
+     P('B', 1.93, 2.55, 2.30), P('B', 1.93, 7.25, 1.70), P('B', 1.93, 3.20, 2.26), P('B', 1.93, 7.25, 1.78),
+     lens=27, lens1=28, mood='dusk_late', snow={'count': 0.35, 'wind': (0.45, 0.1), 'fall': 0.7},
      enter=s5_enter, upd=s5_upd)
 
 # ---- S6 (14.40–17.00) Styopa hangs the bell on the dovecote pole
@@ -584,26 +587,27 @@ def s6_enter():
     A = H['A']
     _show_poles(True)
     vis(A['styopa']['root'], True)
-    set_on(A['bell_root'], True)
-    A['bell_root'].location = P('A', 2.45, 5.45, 2.6)
+    show_bell()
+    A['bell_root'].location = P('A', 2.25, 5.15, 1.95)       # carried in Styopa's arms at first
 
 def s6_upd(lt, t, d, u):
     A = H['A']; st = A['styopa']
-    place(st, 'A', 1.95, 4.95, 0.0, rotz=0.95, dz=0.035 * abs(math.sin(lt * 8.0)))
+    place(st, 'A', 1.85, 4.75, 0.0, rotz=1.05, dz=0.035 * abs(math.sin(lt * 8.0)))
     k = smooth(clamp((lt - 0.85) / 1.3))
-    start = Vector(P('A', 2.42, 5.42, 2.5)); mount = Vector(P('A', 3.55, 5.78, 3.15))
-    pos = start.lerp(mount, k); pos.z += 0.28 * math.sin(math.pi * k)
+    # carried in front of his chest, raised and hooked onto the bracket (needs both hands -> smooth arc)
+    hold = Vector(P('A', 1.88, 5.05, 1.55)); mount = Vector(P('A', 3.28, 5.78, 2.97))
+    pos = hold.lerp(mount, k); pos.z += 0.42 * math.sin(math.pi * k)
     A['bell_root'].location = pos
-    A['bell'].rotation_euler = Euler((0.1 * math.sin(lt * 9.0) * (1 - k), 0, 0))
+    A['bell'].rotation_euler = Euler((0.12 * math.sin(lt * 9.0) * (1 - k) - 0.35 * math.sin(math.pi * k) * (1 - k) + 0.25 * math.sin(math.pi * min(1.0, k * 1.6)) * (1 - k), 0, 0))
     for s in A['bell_rings']:
         vis(s, False)
     up = 1.0 - 0.85 * smooth(clamp((k - 0.85) / 0.15))
     arm(st, 'R', -2.2 * up, 0.24 + 1.15 * up); arm(st, 'L', -2.45 * up, 0.24 + 0.65 * up)
-    mouth(st, 0.12 + 0.25 * k)
+    mouth(st, 0.05 + 0.05 * k)
 
 shot('s6_hang_bell', 'A', 14.40, 17.00,
-     P('A', -0.9, 1.1, 2.25), P('A', 2.85, 5.5, 2.95), P('A', 0.5, 2.35, 2.65), P('A', 3.25, 5.65, 3.15),
-     lens=40, lens1=46, mood='dusk_late', snow={'count': 0.3, 'wind': (0.4, 0.1), 'fall': 0.7},
+     P('A', 0.1, 0.9, 2.35), P('A', 2.55, 5.5, 2.85), P('A', 0.9, 1.9, 2.55), P('A', 3.05, 5.7, 2.95),
+     lens=30, lens1=33, mood='dusk_late', snow={'count': 0.3, 'wind': (0.4, 0.1), 'fall': 0.7},
      enter=s6_enter, upd=s6_upd)
 
 # ---- S7 (17.00–21.43) Close-up of the bell: rings → takeoff, silent → pecking
@@ -612,8 +616,7 @@ def s7_enter():
     A = H['A']
     _show_poles(True)
     vis(A['styopa']['root'], True)
-    set_on(A['bell_root'], True)
-    A['bell_root'].location = P('A', 3.55, 5.78, 3.15)
+    show_bell()
     for p in A['pg_perch']:
         vis(p['root'], True)
     for p in A['pg']:
@@ -625,7 +628,7 @@ def s7_upd(lt, t, d, u):
     A = H['A']; st = A['styopa']
     # Styopa steps back and watches with delight
     kback = smooth(clamp(lt / 0.7))
-    place(st, 'A', lerp(1.95, 1.35, kback), lerp(4.95, 3.9, kback), 0.0, rotz=0.85, dz=0.012 * math.sin(t * 2.2))
+    place(st, 'A', lerp(1.85, 0.95, kback), lerp(4.75, 3.3, kback), 0.0, rotz=0.85, dz=0.012 * math.sin(t * 2.2))
     arm(st, 'R', -0.15, 0.3 + 0.9 * smooth(clamp((lt - 1.0) / 0.4))); arm(st, 'L', 0.05, 0.24)
     mouth(st, 0.1 + 0.45 * smooth(clamp((lt - 1.0) / 0.4)) * (0.7 + 0.3 * math.sin(t * 3.0)))
     # bell swing
@@ -644,7 +647,7 @@ def s7_upd(lt, t, d, u):
             if a <= t <= b and 0.0 <= q <= 1.0:
                 r = 0.30 + 0.10 * k + 0.42 * ease_out(q)
                 arc.scale = (r, r, 0.45)
-                arc.location = (0, -0.02, -0.42 + 0.12 * q - 0.18 * k)
+                arc.location = (0, -0.02, -0.60 + 0.10 * q - 0.16 * k)
                 arc.rotation_euler = Euler((math.pi / 2, 0, 0.0 + k * 0.35))
                 on = True
         vis(arc, on)
@@ -669,8 +672,8 @@ def s7_upd(lt, t, d, u):
         pg_place(pk, pos, rotz=-math.pi / 2, pitch=0.12 * pu, bank=0.0, phase=1.5, amp=0.1)
 
 shot('s7_bell_rings', 'A', 17.00, 21.43,
-     P('A', 4.9, 1.6, 2.9), P('A', 3.55, 5.8, 3.3), P('A', 4.3, 2.6, 2.95), P('A', 3.62, 5.75, 3.05),
-     lens=42, lens1=50, mood='dusk_late', snow={'count': 0.3, 'wind': (0.4, 0.1), 'fall': 0.7},
+     P('A', 4.75, 0.9, 2.55), P('A', 3.35, 5.8, 2.80), P('A', 4.15, 2.0, 2.65), P('A', 3.42, 5.78, 2.62),
+     lens=34, lens1=42, mood='dusk_late', snow={'count': 0.3, 'wind': (0.4, 0.1), 'fall': 0.7},
      enter=s7_enter, upd=s7_upd)
 
 # ---- S8 (21.43–24.10) Neighbour village is offended: no letters for them
@@ -712,11 +715,11 @@ def s9_enter():
 def s9_upd(lt, t, d, u):
     D = H['D']
     # flag pops at t≈25.3 ("появляется флаг" 26.14), sock at t≈27.05
-    kf = lt - 1.25
+    kf = lt - 1.16
     vis(D['flag_root'], kf >= 0)
     grow(D['flag_root'], kf, 0.62, 1.8)
     D['flag'].rotation_euler = Euler((0, 0.12 * math.sin(t * 5.0), 0.32 * math.sin(t * 6.5) * smooth(clamp(kf / 0.3))))
-    ks = lt - 2.95
+    ks = lt - 2.96
     vis(D['sock_root'], ks >= 0)
     grow(D['sock_root'], ks, 0.55, 1.9)
     D['sock'].rotation_euler = Euler((0.22 + 0.16 * math.sin(t * 5.3), 0, 0.38 + 0.30 * math.sin(t * 4.4) * smooth(clamp(ks / 0.28))) if ks > 0 else (0, 0, 0))
@@ -730,7 +733,7 @@ def s9_upd(lt, t, d, u):
         mouth(g, 0.25 + 0.35 * abs(math.sin(t * 7.0 + i)))
 
 shot('s9_roof_flag_sock', 'D', 24.10, 30.64,
-     P('D', 1.6, -6.8, 1.25), P('D', -0.5, 6.6, 4.0), P('D', 1.0, -5.2, 1.95), P('D', -0.5, 6.6, 5.25),
+     P('D', 1.3, -6.0, 1.50), P('D', -0.5, 6.6, 4.1), P('D', 0.8, -4.7, 2.15), P('D', -0.5, 6.6, 5.45),
      lens=26, lens1=28, mood='dusk_late', snow={'count': 0.45, 'wind': (0.55, 0.12), 'fall': 0.8, 'streak': 0.15},
      enter=s9_enter, upd=s9_upd)
 
@@ -765,6 +768,7 @@ def s11_enter():
     A = H['A']
     _show_poles(True)
     vis(A['styopa']['root'], True)
+    show_bell()
     vis(A['wb'], True)
     for w in A['wings']:
         vis(w, False)
@@ -795,7 +799,7 @@ def s11_upd(lt, t, d, u):
     work = 0.06 * math.sin(lt * 16.0)
     arm(st, 'R', lerp(-1.15 + work, -0.3, k_up), lerp(0.55, 0.24 + 1.9, k_up))
     arm(st, 'L', lerp(-1.0 - work, -0.3, k_up), lerp(0.45, 0.24 + 1.9, k_up))
-    mouth(st, 0.1 + 0.35 * k_up)
+    mouth(st, 0.05 + 0.10 * k_up)
 
 shot('s11_wings_for_cart', 'A', 32.90, 36.96,
      P('A', -4.8, -0.6, 1.65), P('A', -1.6, 2.8, 1.15), P('A', -4.2, 0.4, 1.55), P('A', -1.6, 2.8, 1.2),
@@ -814,6 +818,7 @@ def s12_enter():
         vis(g['root'], i < 3)
     for i in range(3, 6):
         A['crowd'][i]['root'].hide_render = True
+    show_bell()
     vis(X['bury'], True); X['bury'].scale = (0.01, 0.01, 0.01)
     for c in X['caps']:
         vis(c, True); c.scale = (0.01, 0.01, 0.01)
@@ -835,13 +840,18 @@ def s12_upd(lt, t, d, u):
         mouth(g, 0.35 + 0.4 * w)
     # snow caps settle on their heads, then ride the growing drift
     for i, c in enumerate(X['caps']):
+        if i >= 3:
+            vis(c, False); continue
+        gx, gy = CROWD_POS[i]
         g = 1.55 + i * 0.22
         k = clamp((lt - g) / 0.5)
-        vis(c, lt >= g and (lt < 4.05 or i % 2 == 0))
+        sink = clamp((lt - 2.3) / 2.0)
+        on = (lt >= g) and (lt < 3.55 + i * 0.12)
+        vis(c, on)
         f = ease_back(k, 1.8) if k > 0 else 0.0
-        c.scale = (0.36 * f, 0.35 * f, 0.27 * f)
-        c.location = P('A', -3.3 + i * 0.82, 2.35 + 0.15 * (i % 2), 1.95 + 0.42 * mk + 0.04 * math.sin(t * 3 + i))
-        c.rotation_euler = Euler((0, 0, 0.3 * math.sin(t * 2 + i)))
+        c.scale = (0.38 * f, 0.36 * f, 0.27 * f)
+        c.location = P('A', gx + 0.15 * (i - 1) * 0.1, gy, 2.28 - 0.60 * sink + 0.04 * abs(math.sin(t * 9 + i)))
+        c.rotation_euler = Euler((0, 0.10 * storm * (1 if i % 2 else -1), 0.2 * math.sin(t * 2 + i)))
     # Styopa fights the wind and points at the buried passengers
     place(st, 'A', 0.2 + 0.25 * smooth(clamp(lt / 2.0)), 3.5, 0.0, rotz=-1.25 + 0.12 * math.sin(t * 3), ly=-0.14 * storm, lx=0.06, dz=0.025 * abs(math.sin(t * 9.0)))
     arm(st, 'R', -1.35 - 0.15 * math.sin(t * 6), 0.24 + 0.45)
@@ -849,8 +859,8 @@ def s12_upd(lt, t, d, u):
     mouth(st, 0.25 + 0.45 * storm * (0.6 + 0.4 * abs(math.sin(t * 6))))
 
 shot('s12_blizzard_buries', 'A', 36.96, 41.72,
-     P('A', 2.4, -3.6, 1.75), P('A', -1.3, 3.5, 1.95), P('A', 1.7, -1.9, 1.8), P('A', -1.9, 2.7, 1.7),
-     lens=31, lens1=33, mood='blizzard', snow={'count': 0.92, 'wind': (6.5, 1.0), 'fall': 2.1, 'streak': 0.7, 'area': (26, 18, 14)},
+     P('A', 3.0, -3.6, 2.00), P('A', -1.9, 3.0, 1.75), P('A', 2.3, -2.1, 1.95), P('A', -2.1, 2.4, 1.62),
+     lens=26, lens1=27, mood='blizzard', snow={'count': 0.92, 'wind': (6.5, 1.0), 'fall': 2.1, 'streak': 0.7, 'area': (26, 18, 14)},
      enter=s12_enter, upd=s12_upd)
 
 # ---- S13 (41.72–45.98) Walls and roof grow around the dovecote → the terminal
@@ -904,7 +914,7 @@ def s13_upd(lt, t, d, u):
     kb = smooth(clamp(lt / 1.4))
     cheer_k = smooth(clamp((lt - 3.3) / 0.25))
     place(st, 'A', lerp(0.4, 0.7, kb), lerp(4.0, 0.95, kb), 0.0, rotz=lerp(1.1, 0.25, kb) + 0.2 * math.sin(t * 2.2), dz=(0.2 * abs(math.sin((lt - 3.35) * 8.0)) if lt > 3.35 else 0.0) + 0.018 * math.sin(t * 2.6))
-    arm(st, 'L', -0.2, 0.24 + 1.9 * cheer_k + 0.1 * math.sin(t * 9)); arm(st, 'R', -0.2, 0.24 + 1.9 * cheer_k + 0.1 * math.sin(t * 9 + 1.2))
+    arm(st, 'L', -0.2, 0.24 + 2.15 * cheer_k + 0.1 * math.sin(t * 9)); arm(st, 'R', -0.2, 0.24 + 2.15 * cheer_k + 0.1 * math.sin(t * 9 + 1.2))
     mouth(st, 0.15 + 0.6 * cheer_k)
     for i, g in enumerate(A['grannies']):
         gx, gy = [(-7.4, 5.0), (-6.45, 5.05), (-5.5, 5.0)][i]
@@ -974,8 +984,8 @@ def s14_upd(lt, t, d, u):
     set_on(E['board_old']['root'], True)
 
 shot('s14_cold_inside', 'E', 45.98, 47.60,
-     P('E', 0.5, -3.7, 2.15), P('E', 0.0, 2.5, 1.6), P('E', 0.35, -2.9, 2.1), P('E', 0.0, 2.5, 1.65),
-     lens=29, lens1=31, mood='night', snow={'count': 0.0},
+     P('E', 0.3, -4.1, 2.25), P('E', 0.0, 2.9, 1.85), P('E', 0.15, -3.5, 2.2), P('E', 0.0, 2.9, 1.9),
+     lens=18, lens1=19, mood='night', snow={'count': 0.0},
      enter=s14_enter, upd=s14_upd)
 
 # ---- S15 (47.60–51.25) Styopa sets up the stove — hot as in a banya
@@ -992,7 +1002,7 @@ def s15_upd(lt, t, d, u):
     kf = smooth(clamp((lt - 1.85) / 0.5))
     fl = 0.85 + 0.15 * math.sin(t * 13.0) + 0.08 * math.sin(t * 19.0)
     E['fire'].scale = (0.27 * (0.4 + 0.75 * kf), 0.07, 0.17 * (0.4 + 0.85 * kf) * fl)
-    E['fire'].location = P('E', -3.7, 1.68, 0.74 + 0.02 * math.sin(t * 11))
+    E['fire'].location = (0, -0.62, 0.74 + 0.02 * math.sin(t * 11))
     e_lights(lerp(190, 75, kf), lerp(50, 250, kf), lerp(50, 190, kf), 520 * kf * fl)
     # Styopa shoves the stove into place, then steps back and wipes his brow
     kp = smooth(clamp((lt - 0.15) / 0.45))
@@ -1002,7 +1012,7 @@ def s15_upd(lt, t, d, u):
     arm(st, 'R', -1.35 * kp * (1 - kb) + (-2.3 * smooth(clamp((lt - 1.9) / 0.4))) * kb + (0.05 * kb if lt > 2.9 else 0.0), 0.24 + 0.35 * kp * (1 - kb))
     wipe = smooth(clamp((lt - 1.95) / 0.3)) * (1 - smooth(clamp((lt - 2.85) / 0.3)))
     arm(st, 'R', lerp(0.05, -2.35, wipe) - 1.0 * kb * (1 - wipe), 0.24 + 1.15 * wipe)
-    mouth(st, 0.15 + 0.45 * kf * (0.6 + 0.4 * abs(math.sin(t * 4.5))))
+    mouth(st, 0.04)
     for i, g in enumerate(E['pas']):
         hot = smooth(clamp((lt - 2.05 - i * 0.05) / 0.6))
         if hot < 0.5:
@@ -1011,15 +1021,15 @@ def s15_upd(lt, t, d, u):
             cold_granny(g, 'E', E_PAS_X[i], 2.95, i, t, mode='hot')
 
 shot('s15_stove_hot', 'E', 47.60, 51.25,
-     P('E', 1.5, -3.8, 2.05), P('E', -1.2, 2.4, 1.5), P('E', 1.0, -3.0, 2.0), P('E', -1.5, 2.3, 1.45),
-     lens=29, lens1=32, mood='night', snow={'count': 0.0},
+     P('E', 1.5, -4.2, 2.2), P('E', -0.8, 2.7, 1.75), P('E', 1.1, -3.6, 2.15), P('E', -0.8, 2.7, 1.8),
+     lens=17.5, lens1=18.5, mood='night', snow={'count': 0.0},
      enter=s15_enter, upd=s15_upd)
 
 # ---- S16 (51.20–57.04) Fan: not hot anymore, but the board is blown into the snowdrift
 BOARD_B0 = (-2.35, 1.95)   # placeholder (unused)
 
 def board_flight(t):
-    a = Vector(P('E', 0.3, 2.1, 3.0)); c = Vector(P('E', -1.95, -3.1, 1.5))
+    a = Vector(P('E', 0.35, 2.2, 3.25)); c = Vector(P('E', -1.38, -0.78, 0.98))
     b = Vector(P('E', 1.3, -0.8, 4.25))
     k = clamp((t - 55.02) / 0.98)
     p = a * (1 - k) ** 2 + b * (2 * k * (1 - k)) + c * k * k
@@ -1042,7 +1052,7 @@ def s16_upd(lt, t, d, u):
     E['fan_blades'].rotation_euler = Euler((0, ang, 0))
     E['fan_head'].rotation_euler = Euler((-0.12, 0, 0.45 + 0.28 * math.sin((t - 52.7) * 2.1) * spin))
     E['fan'].rotation_euler = Euler((0.015 * math.sin(t * 22) * spin, 0.02 * math.sin(t * 19) * spin, 0.0))
-    E['fan'].location = P('E', 3.5, 1.3, 0.0)
+    E['fan'].location = P('E', 2.95, 1.05, 0.0)
     E['fan'].scale = (1, 1, 1) if kg > 0.55 else (max(0.01, ease_back(clamp(kg / 0.55), 1.8)),) * 3
     for o in X['holo']['s16']:
         holo.set_k(o, (lt - 0.08) / 1.75)
@@ -1060,7 +1070,7 @@ def s16_upd(lt, t, d, u):
     # board blows away at 55.02–56.0 and lands in the snowdrift
     bo = E['board_old']['root']
     if t < 55.02:
-        vis(bo, True); bo.location = P('E', 0.3, 2.1, 3.0); bo.rotation_euler = Euler((math.pi / 2, 0, 0))
+        vis(bo, True); bo.location = P('E', 0.35, 2.2, 3.25); bo.rotation_euler = Euler((math.pi / 2, 0, 0))
         bo.scale = (1, 1, 1)
         set_on(E['stuck']['root'], False)
     elif t < 56.0:
@@ -1083,8 +1093,8 @@ def s16_upd(lt, t, d, u):
             mouth(g, 0.3 + 0.45 * shock)
 
 shot('s16_fan_blows_board', 'E', 51.25, 57.04,
-     P('E', 0.9, -7.7, 2.75), P('E', -0.3, 0.7, 1.72), P('E', 0.4, -6.5, 2.65), P('E', -0.4, 0.5, 1.68),
-     lens=25, lens1=26, mood='night', snow={'count': 0.0},
+     P('E', 0.5, -4.4, 2.55), P('E', 0.0, 2.1, 1.95), P('E', 0.2, -3.9, 2.5), P('E', 0.0, 2.1, 1.95),
+     lens=17, lens1=17.5, mood='night', snow={'count': 0.0},
      enter=s16_enter, upd=s16_upd)
 
 # ---- S17 (57.04–59.75) All passengers shout at once — nothing can be understood
@@ -1112,8 +1122,8 @@ def s17_upd(lt, t, d, u):
     mouth(st, 0.45 + 0.3 * abs(math.sin(t * 9.0)))
 
 shot('s17_all_shouting', 'E', 57.04, 59.75,
-     P('E', 0.1, -2.5, 1.9), P('E', 0.0, 2.95, 1.85), P('E', 0.0, -1.75, 1.88), P('E', 0.0, 2.95, 1.88),
-     lens=22, lens1=23, mood='night', snow={'count': 0.0},
+     P('E', 0.1, -3.6, 2.05), P('E', 0.0, 2.95, 1.85), P('E', 0.0, -2.9, 2.0), P('E', 0.0, 2.95, 1.88),
+     lens=17, lens1=18, mood='night', snow={'count': 0.0},
      enter=s17_enter, upd=s17_upd)
 
 # ---- S18 (59.75–64.97) Every flight gets its own board: БАНЯ / СЕЛЬПО / РАЙЦЕНТР
@@ -1123,13 +1133,6 @@ B3_POP = [60.15, 61.48, 62.15]
 def s18_enter():
     e_base(stove=True, fan=True, old_board=False, stuck=True, boards3=False, hide_styopa=True)
     set_on(H['E']['boards3'], False)
-
-def s18_cam(lt, t, d, u):
-    pos = Vector(P('E', -0.1, -1.35, 2.45)).lerp(Vector(P('E', 0.3, -0.95, 2.45)), u)
-    tx = -1.95
-    tx = lerp(tx, 0.3, smooth(clamp((t - 62.45) / 0.5)))
-    tx = lerp(tx, 2.55, smooth(clamp((t - 63.9) / 0.6)))
-    return pos, Vector(P('E', tx, 2.05, 3.13)), 26.0
 
 def s18_upd(lt, t, d, u):
     E = H['E']
@@ -1152,21 +1155,21 @@ def s18_upd(lt, t, d, u):
             f = 1.0 + 0.13 * p
             base = BASES.get(b['root'])
             b['root'].scale = (base[0] * f, base[1] * f, base[2] * f)
-            b['root'].location = Vector(P('E', [-2.35, 0.3, 2.95][i], 2.05, 3.15 - 0.12 * p))
+            b['root'].location = Vector(P('E', [-1.02, 0.50, 2.02][i], 2.18, 3.42 - 0.12 * p))
     for i, g in enumerate(E['pas']):
         look = smooth(clamp((t - 60.2) / 0.4))
         place(g, 'E', E_PAS_X[i], 2.95, 0.0, rotz=-0.1 * (i - 2) * look, lx=-0.1 * look, dz=0.03 * look * abs(math.sin(t * 7 + i)))
         w = abs(math.sin(t * 8 + i))
         arm(g, 'L', -0.2, 0.24 + 0.25 + 0.5 * look * w); arm(g, 'R', -0.2, 0.24 + 0.25 + 0.5 * look * (1 - w * 0.5))
-        mouth(g, 0.12 + 0.3 * look * w)
+        mouth(g, 0.06 + 0.10 * look * w)
     st = E['styopa']
     place(st, 'E', 0.55 + 0.2 * u, 1.1, 0.0, rotz=0.25 + 0.15 * math.sin(t * 2.5), lx=-0.15, dz=0.02 * math.sin(t * 2.6) + 0.05 * abs(math.sin(t * 7.5)) * smooth(clamp((t - 62.4) / 0.4)))
     arm(st, 'R', -0.35, 0.24 + 1.55 + 0.25 * math.sin(t * 8)); arm(st, 'L', 0.05, 0.26)
-    mouth(st, 0.15 + 0.25 * smooth(clamp((t - 60.3) / 0.4)))
+    mouth(st, 0.04)
 
 shot('s18_three_boards', 'E', 59.75, 64.97,
-     P('E', 0.15, -2.95, 2.38), P('E', -1.75, 2.05, 3.08), P('E', 0.55, -2.45, 2.38), P('E', 2.45, 2.05, 3.08),
-     lens=30, mood='night', snow={'count': 0.0}, enter=s18_enter, upd=s18_upd, cam=s18_cam)
+     P('E', 0.45, -4.1, 2.45), P('E', 0.5, 2.05, 2.85), P('E', 0.5, -3.4, 2.4), P('E', 0.5, 2.05, 2.85),
+     lens=16.5, lens1=17.5, mood='night', snow={'count': 0.0}, enter=s18_enter, upd=s18_upd)
 
 # ---- S19 (64.97–70.75) A granny hurries on foot — the flight is already leaving
 def s19_enter():
@@ -1182,7 +1185,7 @@ PG19 = [(2.3, 5.7, 6.35), (2.75, 5.95, 6.35), (3.2, 5.7, 6.35)]
 
 def s19_upd(lt, t, d, u):
     A = H['A']; w = X['walker']; sk = X['suitcase']; st = A['styopa']
-    x = -11.6 + 9.2 * clamp((t - 65.0) / 3.3)
+    x = -7.4 + 9.2 * clamp((t - 65.0) / 3.3)
     moving = 1.0 - smooth(clamp((t - 68.25) / 0.3))
     step = abs(math.sin(t * 8.6))
     y = 0.55
@@ -1196,7 +1199,7 @@ def s19_upd(lt, t, d, u):
     look = smooth(clamp((t - 68.5) / 0.4))
     w['root'].rotation_euler.x = lerp(0.08 * moving, -0.32, look)
     arm(w, 'L', lerp(0.1, -1.6, look), 0.24 + 0.35 * look)
-    mouth(w, 0.1 + 0.4 * look)
+    mouth(w, 0.08 + 0.22 * look)
     # pigeons take off from the terminal roof and fly out of frame
     for j, idx in enumerate((1, 3, 5)):
         p = A['pg'][idx]
@@ -1211,11 +1214,11 @@ def s19_upd(lt, t, d, u):
     # Styopa at the terminal door, pointing at the departing flight
     kb = smooth(clamp(lt / 0.6))
     place(st, 'A', 0.9, 2.15, 0.0, rotz=-0.2 + 0.3 * math.sin(t * 1.5), dz=0.02 * math.sin(t * 2.5))
-    arm(st, 'R', -0.3, 0.24 + 1.2 + 0.4 * kb); arm(st, 'L', 0.05, 0.25); mouth(st, 0.2 + 0.2 * kb)
+    arm(st, 'R', -0.3, 0.24 + 1.2 + 0.4 * kb); arm(st, 'L', 0.05, 0.25); mouth(st, 0.06)
 
 shot('s19_walk_vs_flight', 'A', 64.97, 70.75,
-     P('A', -3.6, -6.6, 2.05), P('A', 0.0, 3.0, 2.5), P('A', -2.6, -5.2, 2.15), P('A', 0.4, 3.2, 3.0),
-     lens=26, lens1=28, mood='blizzard', snow={'count': 0.6, 'wind': (2.4, 0.4), 'fall': 1.4, 'streak': 0.2},
+     P('A', -1.6, -5.6, 2.10), P('A', 1.9, 3.0, 2.65), P('A', -0.7, -4.5, 2.15), P('A', 2.2, 3.2, 3.05),
+     lens=21, lens1=20.5, mood='blizzard', snow={'count': 0.6, 'wind': (2.4, 0.4), 'fall': 1.4, 'streak': 0.2},
      enter=s19_enter, upd=s19_upd)
 
 # ---- S20 (70.75–75.28) Motoblock turns into a transfer bus; the whole district wants to fly
@@ -1261,8 +1264,8 @@ def s20_upd(lt, t, d, u):
     mouth(st, 0.12 + 0.5 * joy)
 
 shot('s20_motoblock_bus', 'A', 70.75, 75.28,
-     P('A', 3.4, -8.8, 2.6), P('A', 5.1, 0.0, 1.55), P('A', 3.7, -7.4, 2.45), P('A', 5.1, 0.0, 1.65),
-     lens=22, lens1=23, mood='blizzard', snow={'count': 0.6, 'wind': (2.2, 0.4), 'fall': 1.4, 'streak': 0.2},
+     P('A', 3.0, -7.4, 2.55), P('A', 4.7, 0.0, 1.6), P('A', 3.3, -6.3, 2.42), P('A', 4.7, 0.0, 1.7),
+     lens=21, lens1=22, mood='blizzard', snow={'count': 0.6, 'wind': (2.2, 0.4), 'fall': 1.4, 'streak': 0.2},
      enter=s20_enter, upd=s20_upd)
 
 # ---- S21 (75.28–78.43) Behind the house a tower with horn loudspeakers grows up
@@ -1385,8 +1388,8 @@ def s22_upd(lt, t, d, u):
         holo.set_k(o, kk)
 
 shot('s22_dutyfree_belt', 'A', 78.43, 83.27,
-     P('A', 2.7, -9.8, 2.35), P('A', 1.7, 2.2, 2.1), P('A', 2.1, -8.0, 2.4), P('A', 1.7, 2.4, 2.15),
-     lens=23, lens1=24, mood='blizzard', snow={'count': 0.6, 'wind': (2.0, 0.4), 'fall': 1.4, 'streak': 0.2},
+     P('A', 2.4, -8.2, 2.35), P('A', 1.55, 2.2, 2.1), P('A', 1.85, -6.9, 2.4), P('A', 1.55, 2.4, 2.15),
+     lens=20.5, lens1=21.5, mood='blizzard', snow={'count': 0.6, 'wind': (2.0, 0.4), 'fall': 1.4, 'streak': 0.2},
      enter=s22_enter, upd=s22_upd)
 
 # ---- S23 (83.27–85.24) THE SIGN: ТЕРМИНАЛ flips to АЭРОПОРТ
@@ -1478,8 +1481,8 @@ def s24_upd(lt, t, d, u):
         mouth(g, 0.15 + 0.55 * calm * abs(math.sin(t * 9.0 + i * 1.7)))
     # bench grannies wave from the left
     for i, g in enumerate(A['grannies']):
-        gx, gy = [(-7.4, 5.0), (-6.45, 5.05), (-5.5, 5.0)][i]
-        place(g, 'A', gx, gy, 0.28, rotz=0.45 + 0.08 * i, dz=0.02 * calm * abs(math.sin(t * 8 + i)))
+        gx, gy = [(-4.35, 2.75), (-3.45, 2.45), (-2.55, 2.75)][i]
+        place(g, 'A', gx, gy, 0.0, rotz=0.35 + 0.1 * (i - 1), dz=0.03 * calm * abs(math.sin(t * 8 + i)))
         arm(g, 'L', -0.25, 0.24 + calm * (1.35 + 0.35 * math.sin(t * 8.2 + i))); arm(g, 'R', -0.25, 0.24 + calm * (1.35 + 0.35 * math.sin(t * 8.2 + i + 1.3)))
         mouth(g, 0.15 + 0.5 * calm * abs(math.sin(t * 7.5 + i)))
     # Styopa — the hero of the day, jumping in front of the terminal
@@ -1489,9 +1492,9 @@ def s24_upd(lt, t, d, u):
     mouth(st, 0.08 + 0.6 * calm)
     # walker by the izba + suitcase, waving
     wk = X['walker']; sk = X['suitcase']
-    place(wk, 'A', -7.9, 2.1, 0.0, rotz=0.35, dz=0.05 * calm * abs(math.sin(t * 8.3)))
+    place(wk, 'A', -4.75, 1.25, 0.0, rotz=0.35, dz=0.05 * calm * abs(math.sin(t * 8.3)))
     arm(wk, 'R', -0.3, 0.24 + 1.9 + 0.2 * math.sin(t * 9.0)); arm(wk, 'L', 0.05, 0.26); mouth(wk, 0.15 + 0.4 * calm * abs(math.sin(t * 8)))
-    sk.location = P('A', -8.6, 2.35, 0.12); sk.rotation_euler = Euler((0, 0, 0.3))
+    sk.location = P('A', -5.3, 1.5, 0.12); sk.rotation_euler = Euler((0, 0, 0.3))
     # passengers wave from the bus
     for i, pp in enumerate(A['bus_obj_data']['passengers']):
         ph = abs(math.sin(t * 9.0 + i * 1.7))
@@ -1520,8 +1523,8 @@ def s24_upd(lt, t, d, u):
     A['t_lights'][0].data.energy = 300; A['t_lights'][1].data.energy = 300
 
 shot('s24_hooray_airport', 'A', 85.24, 91.15,
-     P('A', 1.0, -14.2, 3.5), P('A', -0.3, 6.8, 3.85), P('A', 0.7, -11.0, 3.35), P('A', -0.3, 6.8, 4.1),
-     lens=23, lens1=24.5, mood='night', snow={'count': 0.55, 'wind': (1.2, 0.25), 'fall': 1.1, 'streak': 0.1},
+     P('A', 1.5, -8.8, 2.75), P('A', 0.45, 5.2, 3.05), P('A', 1.1, -7.2, 2.6), P('A', 0.45, 5.2, 3.3),
+     lens=24, lens1=25.5, mood='night', snow={'count': 0.55, 'wind': (1.2, 0.25), 'fall': 1.1, 'streak': 0.1},
      enter=s24_enter, upd=s24_upd)
 
 # ---- S25 (91.15–93.30) But the first flight is cancelled
