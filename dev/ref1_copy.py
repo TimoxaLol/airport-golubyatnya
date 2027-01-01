@@ -32,7 +32,7 @@ try:
     sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Punchy'
 except Exception:
     pass
-sc.view_settings.exposure = 0.60
+sc.view_settings.exposure = 0.50
 
 # ------------------------------------------------------------------ camera + reference projection helpers (576x1024)
 REF_W, REF_H = 576.0, 1024.0
@@ -59,10 +59,10 @@ tc = nt.nodes.new('ShaderNodeTexCoord'); sep = nt.nodes.new('ShaderNodeSeparateX
 ramp = nt.nodes.new('ShaderNodeValToRGB')
 nt.links.new(tc.outputs['Generated'], sep.inputs['Vector']); nt.links.new(sep.outputs['Z'], mr.inputs['Value'])
 mr.inputs['From Min'].default_value = -0.02; mr.inputs['From Max'].default_value = 0.42; nt.links.new(mr.outputs['Result'], ramp.inputs['Fac'])
-cr = ramp.color_ramp; cr.elements[0].position = 0.0; cr.elements[0].color = hx('#ffb0d4')
-cr.elements[1].position = 1.0; cr.elements[1].color = hx('#9672d8')
-e = cr.elements.new(0.35); e.color = hx('#e89ed8')
-nt.links.new(ramp.outputs['Color'], bg.inputs['Color']); bg.inputs['Strength'].default_value = 1.30
+cr = ramp.color_ramp; cr.elements[0].position = 0.0; cr.elements[0].color = hx('#ffa8d2')
+cr.elements[1].position = 1.0; cr.elements[1].color = hx('#8c68dc')
+e = cr.elements.new(0.35); e.color = hx('#e490d8')
+nt.links.new(ramp.outputs['Color'], bg.inputs['Color']); bg.inputs['Strength'].default_value = 1.45
 
 # ------------------------------------------------------------------ lights
 def sun(name, direction, energy, color, angle_deg=6.0, shadow=True):
@@ -70,24 +70,25 @@ def sun(name, direction, energy, color, angle_deg=6.0, shadow=True):
     o = bpy.data.objects.new(name, ld); sc.collection.objects.link(o)
     o.rotation_euler = Vector(direction).normalized().to_track_quat('-Z', 'Y').to_euler()
     return o
-sun('key', (0.40, -0.30, -0.86), 2.6, '#fff0e4', 8.0, True)      # warm key from upper-left: soft shadows fall front-right
-sun('fill', (0.25, 0.72, -0.64), 1.9, '#ffe4d4', 22.0, False)     # soft frontal fill
-sun('cool', (-0.35, 0.55, -0.75), 0.55, '#c6b6ff', 30.0, False)  # cool sky fill
+sun('key', (0.62, 0.22, -0.75), 3.9, '#fff2e2', 4.5, True)       # warm key from upper-left-front: crisp soft shadows fall right-back
+sun('fill', (-0.18, 0.80, -0.56), 0.75, '#ffd9c8', 26.0, False)   # gentle warm front fill
+sun('cool', (-0.42, 0.42, -0.80), 0.45, '#b9a6ff', 34.0, False)   # violet sky fill
 
 def point_light(name, loc, energy, color, radius=0.4):
     ld = bpy.data.lights.new(name, 'POINT'); ld.energy = energy; ld.color = hx(color)[:3]; ld.shadow_soft_size = radius
     o = bpy.data.objects.new(name, ld); sc.collection.objects.link(o); o.location = loc
     return o
-point_light('winspill', (-1.0, -0.95, 1.45), 34.0, '#ffc27a', 0.55)
+point_light('winspill', (-1.0, -1.05, 1.35), 70.0, '#ffb050', 0.65)
+point_light('winspill2', (-1.0, -1.9, 0.5), 26.0, '#ffb866', 0.8)
 
 # ------------------------------------------------------------------ collections + materials
 coll = bpy.data.collections.new('scene'); sc.collection.children.link(coll)
 ccoll = bpy.data.collections.new('chars'); sc.collection.children.link(ccoll)
 TN = C.TEX_NORM
-SNOW_BRIGHT = tex_mat('snow_ref', 'snow_02', scale=0.85, tint='#fffaff', rough=0.68, rough_mul=0.72, nstr=0.13, value=2.45, space='world')
+SNOW_BRIGHT = tex_mat('snow_ref', 'snow_02', scale=0.85, tint='#fff6ff', rough=0.70, rough_mul=0.72, nstr=0.13, value=2.25, space='world')
 SNOW_ROOF = tex_mat('snow_roof', 'snow_02', scale=0.9, tint='#ffffff', rough=0.70, rough_mul=0.76, nstr=0.13, value=2.90, space='world')
 LOG_BLUE = tex_mat('log_blue_ref', 'wood_table_worn', scale=1.35, tint='#315cbe', rough=0.58, rough_mul=0.86, nstr=0.80, space='world', value=2.5, norm=TN.get('wood_table_worn', 1.0), tint_sat=1.18)
-LOG_END = tex_mat('log_end', 'wood_table_worn', scale=2.2, tint='#3f6ccc', rough=0.55, rough_mul=0.86, nstr=0.7, space='world', value=2.45, norm=TN.get('wood_table_worn', 1.0), tint_sat=1.15)
+LOG_END = tex_mat('log_end', 'wood_table_worn', scale=2.2, tint='#3a64c4', rough=0.50, rough_mul=0.86, nstr=0.6, space='world', value=2.35, norm=TN.get('wood_table_worn', 1.0), tint_sat=1.15)
 LOG_SIDE = tex_mat('log_side', 'wood_table_worn', scale=1.35, tint='#294a9e', rough=0.60, rough_mul=0.86, nstr=0.80, space='world', value=2.0, norm=TN.get('wood_table_worn', 1.0), tint_sat=1.1)
 GABLE_OR = tex_mat('gable_ref', 'wood_plank_wall', scale=1.0, tint='#f08a42', rough=0.62, rough_mul=0.95, nstr=0.30, space='world', rotz=math.pi / 2, value=2.9, norm=TN.get('wood_plank_wall', 0.55), tint_sat=1.12)
 WHITE = mat('white_ref', '#fdf6ec', 0.38, coat=0.3, spec=0.5)
@@ -133,8 +134,8 @@ for i in range(11):
     stag = 0.11 if i % 2 else 0.0
     rad = 0.158
     # log end drum facing the camera (short cylinder along Y)
-    add('log_end', 'cyl', (X_END + (0.10 if i % 2 else 0.0), -0.17, z), rot=(math.pi / 2, 0, 0), scale=(rad, rad, 0.19), material=LOG_END, coll=coll)
-    add('log_end_rim', 'torus', (X_END + (0.10 if i % 2 else 0.0), -0.375, z), rot=(math.pi / 2, 0, 0), scale=(rad * 0.78, rad * 0.78, 0.42), material=LOG_BLUE, coll=coll).data = torus_mesh(R=1.0, r=0.16)
+    add('log_end', 'cyl', (X_END + (0.11 if i % 2 else 0.0), -0.20, z), rot=(math.pi / 2, 0, 0), scale=(rad, rad, 0.22), material=LOG_END, coll=coll)
+    add('log_end_cap', 'cyl', (X_END + (0.11 if i % 2 else 0.0), -0.425, z), rot=(math.pi / 2, 0, 0), scale=(rad * 0.72, rad * 0.72, 0.012), material=LOG_BLUE, coll=coll)
 # side wall logs receding to the right of the corner column (in shade)
 for i in range(11):
     z = 0.14 + i * 0.243 + (0.12 if i % 2 else 0.0)
@@ -335,7 +336,7 @@ def fir_dense(variant):
         for s in range(seg):
             a = 2 * math.pi * s / seg + 0.13 * k
             rr = r * ((0.86 + 0.24 * rng.random()) if s % 2 else (0.66 + 0.18 * rng.random()))
-            zz = zc - 0.37 - 0.08 * rng.random() - 0.05 * (1 if s % 2 else 0.3)
+            zz = zc - 0.40 - 0.08 * rng.random() - 0.06 * (1 if s % 2 else 0.3)
             vs.append((math.cos(a) * rr, math.sin(a) * rr, zz))
         mid = len(vs)
         for s in range(seg):
@@ -349,14 +350,14 @@ def fir_dense(variant):
         b2 = len(vs)
         for s in range(seg):
             a = 2 * math.pi * s / seg + 0.13 * k + 0.09
-            rr = r * (0.74 + 0.10 * rng.random()); zz = zc - 0.16 + 0.05 * (rng.random() - 0.5)
+            rr = r * (0.86 + 0.10 * rng.random()); zz = zc - 0.17 + 0.05 * (rng.random() - 0.5)
             vs.append((math.cos(a) * rr, math.sin(a) * rr, zz))
         m2 = len(vs)
         for s in range(seg):
             a = 2 * math.pi * s / seg + 0.13 * k + 0.09
-            rr = r * (0.46 + 0.07 * rng.random()); zz = zc + 0.02 + 0.04 * (rng.random() - 0.5)
+            rr = r * (0.42 + 0.07 * rng.random()); zz = zc + 0.03 + 0.04 * (rng.random() - 0.5)
             vs.append((math.cos(a) * rr, math.sin(a) * rr, zz))
-        ap2 = len(vs); vs.append((0, 0, zc + 0.28))
+        ap2 = len(vs); vs.append((0, 0, zc + 0.24))
         for s in range(seg):
             n = (s + 1) % seg
             fs.append((b2 + s, b2 + n, m2 + n, m2 + s)); mi.append(1)
@@ -367,18 +368,18 @@ def fir_dense(variant):
         vs.append((math.cos(a) * 0.14, math.sin(a) * 0.14, 0.0)); vs.append((math.cos(a) * 0.10, math.sin(a) * 0.10, 2.2))
     for s in range(8):
         n = (s + 1) % 8; fs.append((b + s * 2, b + n * 2, b + n * 2 + 1, b + s * 2 + 1)); mi.append(2)
-    n_t = 13
+    n_t = 15
     for k in range(n_t):
         u = k / (n_t - 1.0)
-        r = 1.06 * (1.0 - 0.88 * u) ** 0.95 + 0.05
-        z = 0.30 + 0.325 * k
-        tier(r, z, k, 12)
+        r = 1.12 * (1.0 - 0.90 * u) ** 0.92 + 0.045
+        z = 0.26 + 0.295 * k
+        tier(r, z, k, 14)
     # snow spire
     b3 = len(vs)
     for s in range(6):
         a = 2 * math.pi * s / 6
-        vs.append((math.cos(a) * 0.055, math.sin(a) * 0.055, 4.25))
-    vs.append((0, 0, 4.62))
+        vs.append((math.cos(a) * 0.05, math.sin(a) * 0.05, 4.36))
+    vs.append((0, 0, 4.72))
     for s in range(6):
         fs.append((b3 + s, b3 + (s + 1) % 6, b3 + 6)); mi.append(1)
     me = bpy.data.meshes.new('fird_%d' % variant); me.from_pydata(vs, [], fs); me.update()
@@ -395,9 +396,9 @@ def get_fir(variant):
 _FM = {}
 def fogmats(f):
     f = round(f, 2); t = min(1.0, f / 0.60)
-    g = mixc('#14463f', '#7d6c92', t); s = mixc('#fbf0f7', '#e9bcd8', t)
-    return (mat('fd_g_%.2f' % f, g, 0.86, spec=0.16, bump=(10, 0.5)), mat('fd_s_%.2f' % f, s, 0.60, spec=0.28), mat('fd_t_%.2f' % f, mixc('#7a4a34', '#7d6c92', t), 0.9))
-def fir_world(x, y, s, fog, variant, rotz=0.0, xy=1.08):
+    g = mixc('#1a544b', '#806c95', t); s = mixc('#fbf1f8', '#ecbfda', t)
+    return (mat('fd_g_%.2f' % f, g, 0.86, spec=0.16, bump=(10, 0.5)), mat('fd_s_%.2f' % f, s, 0.58, spec=0.30), mat('fd_t_%.2f' % f, mixc('#7a4a34', '#806c95', t), 0.9))
+def fir_world(x, y, s, fog, variant, rotz=0.0, xy=1.04):
     key = (variant, round(fog, 2))
     if key not in _FM:
         me = get_fir(variant).copy()
@@ -413,12 +414,12 @@ for (y, fog, s0, step) in ROWS:
         py = rng.uniform(98, 148) if y > 12 else rng.uniform(112, 168)
         yj = y + rng.uniform(-1.2, 1.2)
         z_top = unp(pxj, py, yj).z
-        s = z_top / 4.62 * rng.uniform(0.92, 1.08)
+        s = z_top / 4.72 * rng.uniform(0.92, 1.08)
         fir_world(unp(pxj, py, yj).x, yj, s, fog, rng.randint(0, 2), rng.uniform(0, 6.28))
 # hero firs right of the izba (near, crisp)
 for (px, pt, y, fog, v, rz) in [(447, 100, 3.55, 0.0, 0, 0.4), (402, 128, 4.3, 0.03, 1, 1.9), (506, 106, 3.5, 0.0, 2, 2.6), (558, 118, 3.3, 0.0, 1, 0.9),
                                 (342, 148, 4.9, 0.06, 2, 1.2), (296, 162, 5.7, 0.11, 0, 2.4), (590, 150, 4.2, 0.02, 0, 3.4), (372, 142, 4.6, 0.05, 0, 0.2)]:
-    z_top = unp(px, pt, y).z; s = z_top / 4.62
+    z_top = unp(px, pt, y).z; s = z_top / 4.72
     fir_world(unp(px, pt, y).x, y, s, fog, v, rz)
 
 # ------------------------------------------------------------------ characters (seated row, reference dolls)
@@ -435,25 +436,30 @@ def widen(ch, kx=1.14):
     r = ch['root']; r.scale = (GS * kx, GS * 1.02, GS)
     return ch
 # 1: teal coat, golden polka scarf, blond fringe, gentle closed smile, right hand in lap, left mitten raised toward g2
-g1 = widen(make_grandma('g1', ccoll, (unp(107, 600, -6.02).x, -6.02, 0.03), rotz=-0.04, coat='#2e9ab4', scarf='#ffc63e', mitten='#ffd040', glasses=False, hair='#f6e0a0', smile=2, eye_col='#3f78d0', brow='#b0702a', **GR))
+g1 = widen(make_grandma('g1', ccoll, (unp(107, 600, -6.02).x, -6.22, 0.03), rotz=-0.04, coat='#2e9ab4', scarf='#ffc63e', mitten='#ffd040', glasses=False, hair='#f6e0a0', smile=2, eye_col='#3f78d0', brow='#b0702a', **GR))
 pose_arm(g1, 'R', -0.55, 0.02); pose_arm(g1, 'L', -0.66, 0.56, -0.95, 0.30)
 # 2: purple coat, red polka scarf, auburn fringe, glasses, leaning toward g1, right mitten raised to g1, left in lap
-g2 = widen(make_grandma('g2', ccoll, (unp(205, 600, -6.06).x, -6.06, 0.03), rotz=0.14, coat='#a23fc0', scarf='#ee2f3c', mitten='#ee3a40', glasses=True, hair='#d0622a', smile=3, eye_col='#3f78d0', brow='#a8501e', **GR))
+g2 = widen(make_grandma('g2', ccoll, (unp(205, 600, -6.06).x, -6.25, 0.03), rotz=0.14, coat='#a23fc0', scarf='#ee2f3c', mitten='#ee3a40', glasses=True, hair='#d0622a', smile=3, eye_col='#3f78d0', brow='#a8501e', **GR))
 pose_arm(g2, 'R', -0.62, 1.25, -0.70, -0.50); pose_arm(g2, 'L', -0.58, 0.02)
 # 3: red coat, light-blue scarf, white fringe, gentle smile, right in lap, left mitten raised toward g4
-g3 = widen(make_grandma('g3', ccoll, (unp(333, 600, -6.02).x, -6.02, 0.03), rotz=-0.04, coat='#e84550', scarf='#66b2f0', mitten='#4a9ae0', glasses=False, hair='#f2ece4', smile=2, eye_col='#3f78d0', brow='#9a8a80', **GR))
+g3 = widen(make_grandma('g3', ccoll, (unp(333, 600, -6.02).x, -6.22, 0.03), rotz=-0.04, coat='#e84550', scarf='#66b2f0', mitten='#4a9ae0', glasses=False, hair='#f2ece4', smile=2, eye_col='#3f78d0', brow='#9a8a80', **GR))
 pose_arm(g3, 'R', -0.58, 0.02); pose_arm(g3, 'L', -0.66, 0.98, -0.85, 0.10)
 # 4: steel-blue coat, pink scarf, white fringe, glasses, big open smile, right mitten raised toward g3, left in lap
-g4 = widen(make_grandma('g4', ccoll, (unp(448, 600, -6.02).x, -6.02, 0.03), rotz=0.05, coat='#5b86c4', scarf='#f58fb4', mitten='#ff9cba', glasses=True, hair='#f4eee6', smile=1, eye_col='#3f78d0', brow='#a09088', **GR))
+g4 = widen(make_grandma('g4', ccoll, (unp(448, 600, -6.02).x, -6.22, 0.03), rotz=0.05, coat='#5b86c4', scarf='#f58fb4', mitten='#ff9cba', glasses=True, hair='#f4eee6', smile=1, eye_col='#3f78d0', brow='#a09088', **GR))
 pose_arm(g4, 'R', -0.64, 1.22, -0.80, -0.12); pose_arm(g4, 'L', -0.58, 0.02)
 # 5: small far granny behind the right fence
 g5 = make_grandma('g5', ccoll, (1.98, -4.25, 0.45), rotz=0.30, coat='#5a72c8', scarf='#ff9a2a', mitten='#ff9a2a', glasses=False, hair='#f4dfa6', smile=1, scale=0.40)
 pose_arm(g5, 'L', -0.10, 0.22); pose_arm(g5, 'R', -0.10, 0.22)
 
-SHADOW = mat('soft_shadow', '#5f5296', 0.95, alpha=0.26)
-add('sh_bench', 'sphere', (0.01, -5.72, 0.052), scale=(1.72, 0.52, 0.012), material=SHADOW, coll=coll)
+SHADOW = mat('soft_shadow', '#55488f', 0.95, alpha=0.30)
+SHADOW2 = mat('soft_shadow2', '#55488f', 0.95, alpha=0.18)
+add('sh_bench', 'sphere', (0.55, -5.55, 0.054), rot=(0, 0, -0.5), scale=(1.95, 0.42, 0.013), material=SHADOW, coll=coll)
+add('sh_bench2', 'sphere', (0.75, -5.25, 0.050), rot=(0, 0, -0.5), scale=(2.30, 0.50, 0.012), material=SHADOW2, coll=coll)
+add('sh_house', 'sphere', (-0.6, -0.9, 0.050), rot=(0, 0, 0.1), scale=(3.4, 0.55, 0.02), material=SHADOW2, coll=coll)
 for gx_ in (-1.01, -0.47, 0.25, 0.91):
-    add('sh_g', 'sphere', (gx_, -6.02, 0.058), scale=(0.40, 0.30, 0.012), material=SHADOW, coll=coll)
+    add('sh_g', 'sphere', (gx_ + 0.26, -6.00, 0.060), rot=(0, 0, -0.55), scale=(0.44, 0.26, 0.013), material=SHADOW, coll=coll)
+for (fx_, fy_, fs_) in [(2.3, 3.6, 1.6), (1.4, 4.6, 1.4), (2.9, 4.0, 1.5)]:
+    add('sh_fir', 'sphere', (fx_, fy_ - 1.2, 0.048), scale=(fs_, fs_ * 0.8, 0.02), material=SHADOW2, coll=coll)
 
 # ------------------------------------------------------------------ ink outlines (Freestyle, characters only)
 if not args.nostyle:
