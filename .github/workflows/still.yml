@@ -1,0 +1,62 @@
+name: still — cloud look-dev render (one frame, no phone load)
+
+on:
+  push:
+    branches: [ref1-copy]
+    paths:
+      - 'dev/ref1_copy.py'
+      - 'bl/cast.py'
+      - '.github/workflows/still.yml'
+  workflow_dispatch:
+    inputs:
+      script:
+        description: 'python script under the repo, e.g. dev/ref1_copy.py'
+        required: true
+        default: 'dev/ref1_copy.py'
+      args:
+        description: 'extra args after -- (without --out)'
+        required: true
+        default: '--size 576x1024 --samples 24'
+      out:
+        description: 'output file name (.jpg)'
+        required: true
+        default: 'still.jpg'
+
+permissions:
+  contents: read
+
+env:
+  BL_KEY: blender-4.2.9-linux-x64-v2
+
+jobs:
+  still:
+    if: github.ref == 'refs/heads/ref1-copy'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cache Blender 4.2.9
+        id: bc
+        uses: actions/cache@v4
+        with:
+          path: /opt/blender
+          key: ${{ env.BL_KEY }}
+      - name: Install Blender 4.2.9 LTS
+        if: steps.bc.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL -o /tmp/blender.tar.xz https://download.blender.org/release/Blender4.2/blender-4.2.9-linux-x64.tar.xz
+          mkdir -p /opt/blender && tar -xJf /tmp/blender.tar.xz -C /opt/blender --strip-components=1
+      - name: Render still
+        run: |
+          mkdir -p out
+          /opt/blender/blender -b --python "${{ inputs.script }}" -- --out "out/${{ inputs.out || 'ref1_push.jpg' }}" ${{ inputs.args || '--size 576x1024 --samples 24' }} > out/render.log 2>&1 || true
+          grep -v "DeprecationWarning\|degenerated" out/render.log | tail -40
+          test -s "out/${{ inputs.out || 'ref1_push.jpg' }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: still-${{ github.run_number }}
+          path: |
+            out/*.jpg
+            out/render.log
+          retention-days: 14
