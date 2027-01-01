@@ -13,7 +13,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument('--out', default='/tmp/pv/ref1_copy.jpg')
 ap.add_argument('--size', default='576x1024')
 ap.add_argument('--samples', type=int, default=24)
-ap.add_argument('--nostyle', action='store_true')
+ap.add_argument('--style', action='store_true')
 args = ap.parse_args(argv)
 
 import bpy
