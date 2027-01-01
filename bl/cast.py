@@ -165,18 +165,18 @@ def make_grandma(name, coll, loc=(0, 0, 0), rotz=0.0, coat='#c92f8a', scarf='#e8
     # narrow folk ornament band (z 0.395..0.548): navy strip + three tight dot rows + gold piping
     band_m = mat('band_navy', '#2b3d7e', 0.55, spec=0.4)
     add('hem_band', lathe_mesh('hem_band', [(0.447, 0.440), (0.4535, 0.515), (0.4445, 0.593)], 28), (0, 0, 0), scale=(1.0, 0.93, 1.0), material=band_m, parent=root, coll=coll)
-    dot_w = mat('orn_white', '#fff6e2', 0.45, spec=0.5)
-    dot_y = mat('orn_gold', '#ffd35a', 0.45, spec=0.5)
-    dot_r = mat('orn_red', '#e8504a', 0.45, spec=0.5)
+    orn_w = mat('orn_white', '#fff6e2', 0.45, spec=0.5)
+    orn_y = mat('orn_gold', '#ffd35a', 0.45, spec=0.5)
+    orn_r = mat('orn_red', '#e8504a', 0.45, spec=0.5)
     for k in range(24):
         a = 2 * math.pi * (k + 0.5) / 24
         ca, sa = math.cos(a), math.sin(a) * 0.93
-        mat_k = (dot_w, dot_y, dot_r, dot_y)[k % 4]
+        mat_k = (orn_w, orn_y, orn_r, orn_y)[k % 4]
         add('orn', 'sphere', (ca * 0.4550, sa * 0.4550, 0.515), scale=(0.0145, 0.0145, 0.017), material=mat_k, parent=root, coll=coll)
-        add('orn2', 'sphere', (ca * 0.4505, sa * 0.4505, 0.566), scale=(0.0075, 0.0075, 0.009), material=dot_y if k % 2 else dot_w, parent=root, coll=coll)
-        add('orn3', 'sphere', (ca * 0.4530, sa * 0.4530, 0.466), scale=(0.0075, 0.0075, 0.009), material=dot_w if k % 2 else dot_r, parent=root, coll=coll)
+        add('orn2', 'sphere', (ca * 0.4505, sa * 0.4505, 0.566), scale=(0.0075, 0.0075, 0.009), material=orn_y if k % 2 else orn_w, parent=root, coll=coll)
+        add('orn3', 'sphere', (ca * 0.4530, sa * 0.4530, 0.466), scale=(0.0075, 0.0075, 0.009), material=orn_w if k % 2 else orn_r, parent=root, coll=coll)
     for zz in (0.590, 0.443):
-        rg = add('orn_line', 'torus', (0, 0, zz), scale=(0.4485, 0.4170, 0.05), material=dot_y, parent=root, coll=coll)
+        rg = add('orn_line', 'torus', (0, 0, zz), scale=(0.4485, 0.4170, 0.05), material=orn_y, parent=root, coll=coll)
         rg.data = torus_mesh(R=1.0, r=0.08)
     # white fluffy fur hem: roll + scalloped bobbles
     hem_trim = add('hem_trim', 'torus', (0, 0, 0.393), scale=(0.432, 0.402, 0.46), material=fur_m, parent=root, coll=coll)
@@ -345,7 +345,7 @@ def _seat_r(z):
 def make_grandma_seated(name, coll, loc=(0, 0, 0), rotz=0.0, coat='#2f8a9e', scarf='#f0b040', mitten='#ffd040',
                         glasses=False, scale=0.488, hair='#f3e2c2', smile=2, brow='#8a4a2a', eye_col='#3f78d0', skin='#fbc3a6',
                         band='#2b5a86', hood_dot='#fff6ee', head_yaw=0.0, head_tilt=0.0, kx=1.06, lap=False, boots='#6e4436',
-                        bow=True, eye_k=0.84, band_dots=('#fff6e2', '#e8504a', '#ffd35a'), dot_scale=2.8, dot_r=0.17):
+                        bow=True, eye_k=0.84, band_dots=('#fff6e2', '#e8504a', '#ffd35a'), dot_scale=2.8, orn_r=0.17):
     """Seated granny for the bench scene: draped A-line felt coat, folk ornament band + fluffy fur hem, dark valenki,
     puffy fur ruff, curly fringe under a snug polka-dot headscarf tied with a bow, big-eyed oval face on a rotatable head pivot."""
     root = empty(name, loc, (0, 0, rotz), coll=coll)
@@ -361,19 +361,19 @@ def make_grandma_seated(name, coll, loc=(0, 0, 0), rotz=0.0, coat='#2f8a9e', sca
     # folk ornament band (z 0.44..0.66)
     band_m = mat('band_' + band, band, 0.55, spec=0.4)
     add('hem_band', lathe_mesh('hem_band_seat', [(0.408, 0.430), (0.420, 0.545), (0.414, 0.655)], 28), (0, 0, 0), scale=(1.0, 0.86, 1.0), material=band_m, parent=root, coll=coll)
-    dot_w = mat('orn_white', '#fff6e2', 0.45, spec=0.5)
-    dot_y = mat('orn_gold', '#ffd35a', 0.45, spec=0.5)
-    dot_r = mat('orn_red', '#e8504a', 0.45, spec=0.5)
-    dot_b = mat('orn_blue', '#6fb6ec', 0.45, spec=0.5)
+    orn_w = mat('orn_white', '#fff6e2', 0.45, spec=0.5)
+    orn_y = mat('orn_gold', '#ffd35a', 0.45, spec=0.5)
+    orn_r = mat('orn_red', '#e8504a', 0.45, spec=0.5)
+    orn_b = mat('orn_blue', '#6fb6ec', 0.45, spec=0.5)
     for k in range(28):
         a = 2 * math.pi * (k + 0.5) / 28
         ca, sa = math.cos(a), math.sin(a) * 0.86
-        mat_k = (dot_w, dot_r, dot_w, dot_y, dot_w, dot_b)[k % 6]
+        mat_k = (orn_w, orn_r, orn_w, orn_y, orn_w, orn_b)[k % 6]
         add('orn', 'sphere', (ca * 0.421, sa * 0.421, 0.548), scale=(0.022, 0.022, 0.026), material=mat_k, parent=root, coll=coll)
-        add('orn2', 'sphere', (ca * 0.417, sa * 0.417, 0.606), scale=(0.012, 0.012, 0.013), material=dot_w, parent=root, coll=coll)
-        add('orn3', 'sphere', (ca * 0.418, sa * 0.418, 0.486), scale=(0.012, 0.012, 0.013), material=dot_y if k % 2 else dot_w, parent=root, coll=coll)
+        add('orn2', 'sphere', (ca * 0.417, sa * 0.417, 0.606), scale=(0.012, 0.012, 0.013), material=orn_w, parent=root, coll=coll)
+        add('orn3', 'sphere', (ca * 0.418, sa * 0.418, 0.486), scale=(0.012, 0.012, 0.013), material=orn_y if k % 2 else orn_w, parent=root, coll=coll)
     for zz, rr in ((0.658, 0.414), (0.432, 0.410)):
-        rg = add('orn_line', 'torus', (0, 0, zz), scale=(rr, rr * 0.86, 0.040), material=dot_y, parent=root, coll=coll)
+        rg = add('orn_line', 'torus', (0, 0, zz), scale=(rr, rr * 0.86, 0.040), material=orn_y, parent=root, coll=coll)
         rg.data = torus_mesh(R=1.0, r=0.07)
     # fluffy white fur hem: roll + scalloped bobble rows
     hem_trim = add('hem_trim', 'torus', (0, 0, 0.408), scale=(0.404, 0.348, 0.36), material=fur_m, parent=root, coll=coll)
