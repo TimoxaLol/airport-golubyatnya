@@ -27,6 +27,9 @@ permissions:
 
 env:
   BL_KEY: blender-4.2.9-linux-x64-v2
+  STILL_SCRIPT: ${{ inputs.script || 'dev/ref1_copy.py' }}
+  STILL_ARGS: ${{ inputs.args || '--size 576x1024 --samples 24' }}
+  STILL_OUT: ${{ inputs.out || 'ref1_push.jpg' }}
 
 jobs:
   still:
@@ -49,9 +52,9 @@ jobs:
       - name: Render still
         run: |
           mkdir -p out
-          /opt/blender/blender -b --python "${{ inputs.script }}" -- --out "out/${{ inputs.out || 'ref1_push.jpg' }}" ${{ inputs.args || '--size 576x1024 --samples 24' }} > out/render.log 2>&1 || true
+          /opt/blender/blender -b --python "$STILL_SCRIPT" -- --out "out/$STILL_OUT" $STILL_ARGS > out/render.log 2>&1 || true
           grep -v "DeprecationWarning\|degenerated" out/render.log | tail -40
-          test -s "out/${{ inputs.out || 'ref1_push.jpg' }}"
+          test -s "out/$STILL_OUT"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
