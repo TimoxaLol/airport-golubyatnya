@@ -60,7 +60,7 @@ COAT_PROFILE = [(0.428, 0.345), (0.442, 0.40), (0.440, 0.55), (0.425, 0.76), (0.
 
 def _coat_mat(coat):
     """Matte felted-wool coat (reference: soft wool cloth with fine weave, no plastic gloss)."""
-    return tex_mat('coat_' + coat, 'knitted_fleece', scale=15.0, tint=coat, space='object', rough=0.80, rough_mul=0.95, nstr=0.035, coat=0.04, spec=0.30, value=3.15, norm=0.42, tint_sat=1.15)
+    return tex_mat('coat_' + coat, 'knitted_fleece', scale=15.0, tint=coat, space='object', rough=0.80, rough_mul=0.95, nstr=0.035, coat=0.04, spec=0.30, value=4.25, norm=0.42, tint_sat=1.05)
 
 def _mitt_mat(mitten):
     return mat('mitt_' + mitten, mitten, 0.72, bump=(60, 0.4), spec=0.25)
@@ -96,7 +96,7 @@ def _face(root, coll, r=0.26, hz=2.28, brows='#8a4a2a', want_glasses=False, eye_
         bm = mat('brow_' + brows, brows, 0.75)
         for kk, (dx, dz, sc) in enumerate([(-0.034, -0.004, 0.028), (0.0, 0.005, 0.031), (0.034, -0.003, 0.026)]):
             add('brow', 'sphere', (x + dx * k, -r * 0.815 + 0.010 * abs(kk - 1), ez + 0.112 * k + dz * u), rot=(0, sx * 0.10, 0), scale=(sc * u, 0.012, 0.009), material=bm, parent=par, coll=coll)
-        add('cheek', 'sphere', (sx * r * 0.58, -r * 0.655, hz - r * 0.285), scale=(r * 0.250, r * 0.070, r * 0.185), material=mat('cheek', '#f48492', 0.85), parent=par, coll=coll)
+        add('cheek', 'sphere', (sx * r * 0.58, -r * 0.655, hz - r * 0.285), scale=(r * 0.250, r * 0.070, r * 0.185), material=mat('cheek', '#f2707e', 0.85), parent=par, coll=coll)
         if want_glasses:
             gm = mat('glasses', '#3a2a2e', 0.35, spec=0.6, coat=0.4)
             lens = add('glens', 'torus', (x, ey - 0.060 * k, ez), rot=(math.pi / 2, 0, 0), scale=(0.066 * k, 0.066 * k, 0.044 * k), material=gm, parent=par, coll=coll)
@@ -343,9 +343,9 @@ def _seat_r(z):
     return _profile_r(SEAT_PROFILE, z)
 
 def make_grandma_seated(name, coll, loc=(0, 0, 0), rotz=0.0, coat='#2f8a9e', scarf='#f0b040', mitten='#ffd040',
-                        glasses=False, scale=0.488, hair='#f3e2c2', smile=2, brow='#8a4a2a', eye_col='#3f78d0', skin='#fbc3a6',
+                        glasses=False, scale=0.488, hair='#f3e2c2', smile=2, brow='#8a4a2a', eye_col='#3f78d0', skin='#f8b596',
                         band='#2b5a86', hood_dot='#fff6ee', head_yaw=0.0, head_tilt=0.0, kx=1.06, lap=False, boots='#6e4436',
-                        bow=True, eye_k=0.84, band_dots=('#fff6e2', '#e8504a', '#ffd35a'), dot_scale=2.8, dot_r=0.17):
+                        bow=True, eye_k=0.84, band_dots=('#fff6e2', '#e8504a', '#ffd35a'), dot_scale=3.6, dot_r=0.15):
     """Seated granny for the bench scene: draped A-line felt coat, folk ornament band + fluffy fur hem, dark valenki,
     puffy fur ruff, curly fringe under a snug polka-dot headscarf tied with a bow, big-eyed oval face on a rotatable head pivot."""
     root = empty(name, loc, (0, 0, rotz), coll=coll)
@@ -393,11 +393,11 @@ def make_grandma_seated(name, coll, loc=(0, 0, 0), rotz=0.0, coat='#2f8a9e', sca
         add('boot', 'sphere', (sx * 0.170, -0.070, 0.155), rot=(0, 0, sx * 0.10), scale=(0.120, 0.175, 0.155), material=boot_m, parent=root, coll=coll)
         add('boot_toe', 'sphere', (sx * 0.170, -0.225, 0.110), rot=(0, 0, sx * 0.10), scale=(0.115, 0.150, 0.110), material=boot_m, parent=root, coll=coll)
     # puffy white fur collar / ruff (sits low on the shoulders so the chin stays visible)
-    col = add('collar', 'torus', (0, -0.015, 1.590), scale=(0.255, 0.228, 0.32), material=fur_m, parent=root, coll=coll)
+    col = add('collar', 'torus', (0, -0.015, 1.572), scale=(0.250, 0.222, 0.29), material=fur_m, parent=root, coll=coll)
     col.data = torus_mesh(R=1.0, r=0.30)
     for k in range(18):
         a = 2 * math.pi * (k + 0.5) / 18
-        add('col_bob', 'sphere', (math.cos(a) * 0.310, math.sin(a) * 0.280 - 0.015, 1.594 + 0.010 * (k % 2)), scale=(0.052, 0.048, 0.050), material=fur_m, parent=root, coll=coll)
+        add('col_bob', 'sphere', (math.cos(a) * 0.300, math.sin(a) * 0.270 - 0.015, 1.578 + 0.008 * (k % 2)), scale=(0.048, 0.044, 0.046), material=fur_m, parent=root, coll=coll)
     # arms (sleeves slightly forward so they read against the coat; fur cuffs + chunky mittens)
     mm = _mitt_mat(mitten)
     armR, foreR = _arm(root, coll, 'R', -1, cm, mm, r=0.090, L1=0.34, L2=0.30, sy=-0.06, sh_z=1.455, fur_m=fur_m, px=0.272, m_off=0.085, m_k=1.30)

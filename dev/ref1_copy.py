@@ -74,10 +74,10 @@ tc = nt.nodes.new('ShaderNodeTexCoord'); sep = nt.nodes.new('ShaderNodeSeparateX
 ramp = nt.nodes.new('ShaderNodeValToRGB')
 nt.links.new(tc.outputs['Generated'], sep.inputs['Vector']); nt.links.new(sep.outputs['Z'], mr.inputs['Value'])
 mr.inputs['From Min'].default_value = 0.0; mr.inputs['From Max'].default_value = 0.30; nt.links.new(mr.outputs['Result'], ramp.inputs['Fac'])
-cr = ramp.color_ramp; cr.elements[0].position = 0.0; cr.elements[0].color = hx('#d2a0c6')
-cr.elements[1].position = 1.0; cr.elements[1].color = hx('#a98cc6')
-e = cr.elements.new(0.45); e.color = hx('#b892c1')
-nt.links.new(ramp.outputs['Color'], bg_cam.inputs['Color']); bg_cam.inputs['Strength'].default_value = 1.42
+cr = ramp.color_ramp; cr.elements[0].position = 0.0; cr.elements[0].color = hx('#d69cc0')
+cr.elements[1].position = 1.0; cr.elements[1].color = hx('#ab8cbc')
+e = cr.elements.new(0.45); e.color = hx('#bc8fbc')
+nt.links.new(ramp.outputs['Color'], bg_cam.inputs['Color']); bg_cam.inputs['Strength'].default_value = 1.38
 bg_lit.inputs['Color'].default_value = hx('#cfb2d9'); bg_lit.inputs['Strength'].default_value = 0.80
 lp = nt.nodes.new('ShaderNodeLightPath'); mixw = nt.nodes.new('ShaderNodeMixShader')
 nt.links.new(lp.outputs['Is Camera Ray'], mixw.inputs['Fac'])
@@ -106,23 +106,23 @@ ccoll = bpy.data.collections.new('chars'); sc.collection.children.link(ccoll)
 TN = C.TEX_NORM
 SNOW_BRIGHT = tex_mat('snow_ref', 'snow_02', scale=1.15, tint='#fff3f6', rough=0.72, rough_mul=0.82, nstr=0.024, value=3.05, space='world')
 SNOW_ROOF = tex_mat('snow_roof', 'snow_02', scale=0.95, tint='#fff8fb', rough=0.66, rough_mul=0.82, nstr=0.035, value=3.15, space='world')
-LOG_BLUE = tex_mat('log_blue_ref', 'wood_table_worn', scale=1.7, tint='#2a4684', rough=0.40, rough_mul=0.82, nstr=0.45, space='world', value=2.55, norm=TN.get('wood_table_worn', 1.0), tint_sat=1.10, spec=0.55)
-LOG_BLUE2 = tex_mat('log_blue_ref2', 'wood_table_worn', scale=1.8, tint='#213a76', rough=0.40, rough_mul=0.82, nstr=0.45, space='world', value=2.30, norm=TN.get('wood_table_worn', 1.0), tint_sat=1.08, spec=0.55)
-LOG_END = tex_mat('log_end', 'wood_table_worn', scale=2.6, tint='#506fac', rough=0.50, rough_mul=0.86, nstr=0.4, space='world', value=2.15, norm=TN.get('wood_table_worn', 1.0), tint_sat=1.08)
-LOG_END2 = mat('log_end_c', '#3a5896', 0.55, spec=0.35)
+LOG_BLUE = tex_mat('log_blue_ref', 'wood_table_worn', scale=1.6, tint='#33487c', rough=0.38, rough_mul=0.82, nstr=0.35, space='world', value=2.05, norm=TN.get('wood_table_worn', 1.0), tint_sat=1.02, spec=0.6)
+LOG_BLUE2 = tex_mat('log_blue_ref2', 'wood_table_worn', scale=1.7, tint='#2b4074', rough=0.38, rough_mul=0.82, nstr=0.35, space='world', value=1.88, norm=TN.get('wood_table_worn', 1.0), tint_sat=1.02, spec=0.6)
+LOG_END = tex_mat('log_end', 'wood_table_worn', scale=2.6, tint='#46629c', rough=0.48, rough_mul=0.86, nstr=0.30, space='world', value=1.95, norm=TN.get('wood_table_worn', 1.0), tint_sat=1.0)
+LOG_END2 = mat('log_end_c', '#2c4680', 0.55, spec=0.35)
 LOG_SIDE = tex_mat('log_side', 'wood_table_worn', scale=2.2, tint='#223a78', rough=0.55, rough_mul=0.86, nstr=0.70, space='world', value=1.95, norm=TN.get('wood_table_worn', 1.0), tint_sat=1.1)
-GABLE_OR = tex_mat('gable_ref', 'wood_plank_wall', scale=1.7, tint='#e6905a', rough=0.60, rough_mul=0.95, nstr=0.50, space='world', rotz=math.pi / 2, value=2.75, norm=TN.get('wood_plank_wall', 1.0), tint_sat=1.0)
-WHITE = mat('white_ref', '#f4ebdd', 0.45, coat=0.15, spec=0.42)
+GABLE_OR = tex_mat('gable_ref', 'wood_plank_wall', scale=1.9, tint='#e27a3a', rough=0.60, rough_mul=0.95, nstr=0.45, space='world', rotz=0.0, value=2.35, norm=TN.get('wood_plank_wall', 1.0), tint_sat=1.30)
+WHITE = mat('white_ref', '#ecdfd2', 0.5, coat=0.10, spec=0.38)
 WHITE2 = mat('white_ref2', '#f2e8dc', 0.5, spec=0.4)
-PALE = mat('pale_blue', '#c6d0e2', 0.5, spec=0.35)
+PALE = mat('pale_blue', '#b4c0d8', 0.55, spec=0.30)
 RED_TRIM = mat('red_trim', '#8a3623', 0.6, spec=0.3)
-DOOR_W = tex_mat('door_ref', 'wood_plank_wall', scale=1.8, tint='#a84224', rough=0.52, rough_mul=0.88, nstr=0.85, space='world', rotz=math.pi / 2, value=2.25, norm=TN.get('wood_plank_wall', 1.0), tint_sat=1.05)
+DOOR_W = tex_mat('door_ref', 'wood_plank_wall', scale=1.8, tint='#9e3a20', rough=0.52, rough_mul=0.88, nstr=0.80, space='world', rotz=math.pi / 2, value=1.95, norm=TN.get('wood_plank_wall', 1.0), tint_sat=1.08)
 BENCH_W = tex_mat('bench_ref', 'wood_table_worn', scale=2.4, tint='#b6592a', rough=0.48, rough_mul=0.82, nstr=0.45, space='world', value=2.68, norm=TN.get('wood_table_worn', 1.0), tint_sat=1.02)
 BENCH_W2 = tex_mat('bench_ref2', 'wood_table_worn', scale=2.4, tint='#96431c', rough=0.5, rough_mul=0.82, nstr=0.45, space='world', value=2.40, norm=TN.get('wood_table_worn', 1.0))
 BRICK = tex_mat('brick_ref', 'red_bricks_04', scale=3.6, tint='#e6542c', rough=0.68, rough_mul=0.9, nstr=0.55, space='world', rotz=0.0, value=2.7, norm=TN.get('red_bricks_04', 0.7), tint_sat=1.1)
-WIN_GLOW = mat('win_glow', '#ffe2c0', 0.4, emit='#ffc890', es=1.35)
-WIN_CORE = mat('win_core', '#fff0d8', 0.4, emit='#ffd8a8', es=1.75)
-CURTAIN = mat('curtain', '#fbe6da', 0.8, emit='#ffd6a8', es=0.20)
+WIN_GLOW = mat('win_glow', '#fbd0a6', 0.4, emit='#ff9d4a', es=0.50)
+WIN_CORE = mat('win_core', '#ffe0bc', 0.4, emit='#ffb060', es=0.85)
+CURTAIN = mat('curtain', '#f6ddd0', 0.8, emit='#ffb878', es=0.10)
 BULB = mat('bulb_ref', '#fff0c8', 0.3, emit='#ffd98a', es=11.0)
 ATTIC_BG = mat('attic_bg', '#7a3a18', 0.85)
 TERRA = mat('terra', '#cf5a2c', 0.7)
@@ -141,13 +141,13 @@ go = bpy.data.objects.new('ground', gm); coll.objects.link(go)
 for (x, y, sx, sy, sz) in [(-2.9, -0.42, 1.0, 0.34, 0.20), (-1.7, -0.44, 1.0, 0.34, 0.20), (-0.5, -0.44, 0.9, 0.34, 0.22), (0.55, -0.44, 0.5, 0.34, 0.18)]:
     add('drift', 'sphere', (x, y, 0.02), scale=(sx, sy, sz), material=SNOW_BRIGHT, coll=coll)
 # smooth snowbanks rising behind the bench on the right (hide the fir feet) and behind the left fence
-for (x, y, sx, sy, sz) in [(2.55, 2.3, 2.1, 1.9, 0.86), (1.05, 2.9, 1.25, 1.5, 0.64), (4.0, 1.8, 1.9, 1.7, 0.92), (3.3, 3.6, 2.4, 2.0, 1.08), (-3.9, 2.0, 1.9, 1.8, 0.60)]:
+for (x, y, sx, sy, sz) in [(2.75, 2.6, 2.0, 1.8, 0.70), (1.55, 3.3, 1.15, 1.4, 0.50), (4.1, 2.0, 1.9, 1.7, 0.84), (3.4, 3.8, 2.3, 2.0, 0.96), (-3.9, 2.0, 1.9, 1.8, 0.60)]:
     add('bank', 'sphere', (x, y, 0.0), scale=(sx, sy, sz), material=SNOW_BRIGHT, coll=coll)
 
 # ================================================================== IZBA (all numbers from measured reference pixels)
 WALL_TOP = 2.50
 Y_FRONT = -0.21
-LOG_R = 0.104; LOG_SP = 0.214
+LOG_R = 0.100; LOG_SP = 0.220
 COURSES = [2.445 - i * LOG_SP for i in range(11)]         # top course centre .. bottom visible course
 
 # ---- front wall logs (rounded horizontal beams, slight log-to-log colour variation)
@@ -173,7 +173,7 @@ for i, z in enumerate(COURSES):
     add('log_s', 'cyl', (cx, cy, z), rot=(0, math.pi / 2, SIDE_YAW), scale=(LOG_R, LOG_R, hl), material=LOG_SIDE, coll=coll)
 
 # ---- roof snow blanket (thick soft slab measured on the reference), soffit + red fascia + icicles under the right eave
-X_APEX = -2.39; Z_APEX = 4.315; SLOPE = 0.61; XE_R = 0.62; XE_L = -3.55
+X_APEX = -2.39; Z_APEX = 4.315; SLOPE = 0.61; XE_R = 0.565; XE_L = -3.52
 Y_FACE = -0.64; BAND_D = 0.36; BAND_T = 0.375
 def z_roof(x):
     return Z_APEX - SLOPE * (x - X_APEX)
@@ -190,29 +190,31 @@ def add_barge(sgn, x_end, tip=False):
     (lx, lz), (nx, nz) = band_pt(cx, sgn)
     rot_y = ang if sgn > 0 else (math.pi - ang)
     cy = Y_FACE + BAND_D
-    o = add('barge_snow', 'box', (lx - nx * ht, cy, lz - nz * ht), rot=(0, rot_y, 0), scale=(L / 2 + ht * math.tan(ang) + 0.03, BAND_D, ht), material=SNOW_ROOF, coll=coll)
+    ext = 0.02 if sgn > 0 else 0.0
+    o = add('barge_snow', 'box', (lx - nx * ht, cy, lz - nz * ht), rot=(0, rot_y, 0), scale=(L / 2 + ext, BAND_D, ht), material=SNOW_ROOF, coll=coll)
     m = o.modifiers.new('bev', 'BEVEL'); m.width = 0.105; m.segments = 4
     if tip:
-        tv_v = BAND_T / math.cos(ang)
-        add('barge_tip', 'sphere', (x1 + 0.015, cy, z1 - tv_v * 0.50), rot=(0, ang, 0), scale=(0.205, BAND_D * 0.97, BAND_T * 0.56), material=SNOW_ROOF, coll=coll)
+        add('barge_tip', 'sphere', (x1 + 0.085, cy, z_roof(x1 + 0.085) - ht / math.cos(ang) - 0.005), rot=(0, ang, 0), scale=(0.215, BAND_D * 0.99, 0.218), material=SNOW_ROOF, coll=coll)
     return ang
 ANG_R = add_barge(1, XE_R, tip=True)
 add_barge(-1, XE_L)
 # rounded ridge roll running front-to-back over the slab
-rr = add('ridge_snow', 'cyl', (X_APEX, 1.40, Z_APEX - 0.115), rot=(math.pi / 2, 0, 0), scale=(0.115, 0.115, 4.10), material=SNOW_ROOF, coll=coll)
-m = rr.modifiers.new('bev', 'BEVEL'); m.width = 0.04; m.segments = 3
-# underside (soffit) + red fascia board under the right eave, beyond the house corner
+rr = add('ridge_snow', 'cyl', (X_APEX, 1.45, Z_APEX - 0.085), rot=(math.pi / 2, 0, 0), scale=(0.080, 0.080, 4.05), material=SNOW_ROOF, coll=coll)
+m = rr.modifiers.new('bev', 'BEVEL'); m.width = 0.03; m.segments = 3
+# recessed soffit + red fascia board (gable-end bargeboard seen from below, nearly level in projection) + icicles
 TV_R = BAND_T / math.cos(ANG_R)
 def z_roof_bot(x):
     return z_roof(x) - TV_R
-SOFF_M = mat('soffit', '#c3a2c4', 0.75, spec=0.3)
-so_x0, so_x1 = 0.24, 0.66
-so_cx = (so_x0 + so_x1) / 2
-so = add('soffit', 'box', (so_cx, Y_FACE + 0.20, z_roof_bot(so_cx) + 0.012), rot=(0, ANG_R, 0), scale=((so_x1 - so_x0) / 2 / math.cos(ANG_R), 0.16, 0.022), material=SOFF_M, coll=coll)
-FA_X0, FA_X1 = 0.02, 0.90
-fa_cx = (FA_X0 + FA_X1) / 2
-rf = add('fascia', 'box', (fa_cx, Y_FACE - 0.035, z_roof_bot(fa_cx) - 0.060), rot=(0, ANG_R, 0), scale=((FA_X1 - FA_X0) / 2 / math.cos(ANG_R), 0.050, 0.062), material=RED_TRIM, coll=coll)
-m = rf.modifiers.new('bev', 'BEVEL'); m.width = 0.028; m.segments = 3
+SOFF_M = mat('soffit', '#b999be', 0.8, spec=0.25)
+fa0 = unp(292, 330, -0.14); fa1 = unp(396, 347, -0.14)
+fa_ang = math.atan2(fa1.z - fa0.z, fa1.x - fa0.x)
+fa_mid = (fa0 + fa1) / 2
+# soffit wedge filling the gap between snow band bottom and fascia
+so_mid = (fa_mid + Vector((0.02, 0.02, 0.125)))
+so = add('soffit', 'box', (so_mid.x, -0.30, so_mid.z), rot=(0, -fa_ang, 0), scale=(math.hypot(fa1.x - fa0.x, fa1.z - fa0.z) / 2 * 0.94, 0.22, 0.16), material=SOFF_M, coll=coll)
+m = so.modifiers.new('bev', 'BEVEL'); m.width = 0.03; m.segments = 2
+rf = add('fascia', 'box', (fa_mid.x, -0.155, fa_mid.z - 0.01), rot=(0, -fa_ang, 0), scale=(math.hypot(fa1.x - fa0.x, fa1.z - fa0.z) / 2 + 0.05, 0.040, 0.048), material=RED_TRIM, coll=coll)
+m = rf.modifiers.new('bev', 'BEVEL'); m.width = 0.022; m.segments = 3
 
 # ---- gable (orange vertical planks): base at WALL_TOP, apex at Z_GAPEX
 Z_GAPEX = 4.10; HG = Z_GAPEX - WALL_TOP + 0.02; HW = HG / SLOPE
@@ -222,11 +224,11 @@ add('frieze', 'box', (X_APEX, -0.235, WALL_TOP + 0.005), scale=(HW * 0.92, 0.035
 
 # ---- chimney (red brick with pale pilasters, snow cap) — measured x 197..232, top y 163
 chx = -0.905; chy = 1.20
-add('chimney', 'box', (chx, chy, 3.90), scale=(0.215, 0.22, 0.62), material=BRICK, coll=coll)
-ch_trim = mat('ch_trim', '#f6d6c4', 0.5, spec=0.35)
-for dxs in (-0.135, -0.045, 0.045, 0.135):
-    add('ch_stripe', 'box', (chx + dxs, chy - 0.222, 3.90), scale=(0.016, 0.010, 0.60), material=ch_trim, coll=coll)
-cs = add('chimney_snow', 'box', (chx, chy - 0.01, 4.545), scale=(0.265, 0.28, 0.050), material=SNOW_ROOF, coll=coll)
+add('chimney', 'box', (chx, chy, 3.86), scale=(0.215, 0.22, 0.60), material=BRICK, coll=coll)
+ch_trim = mat('ch_trim', '#ef9c72', 0.5, spec=0.35)
+for dxs in (-0.105, 0.0, 0.105):
+    add('ch_stripe', 'box', (chx + dxs, chy - 0.222, 3.86), scale=(0.016, 0.008, 0.58), material=ch_trim, coll=coll)
+cs = add('chimney_snow', 'box', (chx, chy - 0.01, 4.495), scale=(0.270, 0.285, 0.048), material=SNOW_ROOF, coll=coll)
 m = cs.modifiers.new('bev', 'BEVEL'); m.width = 0.032; m.segments = 4
 
 # ---- attic wheel window (white ring, 8 thin spokes, hub on dark red-brown recess) — measured centre (93,262) r 31px
@@ -235,7 +237,7 @@ add('attic_disc', 'cyl', (ax, -0.258, az), rot=(math.pi / 2, 0, 0), scale=(0.335
 ring = add('attic_ring', 'torus', (ax, -0.285, az), rot=(math.pi / 2, 0, 0), scale=(0.312, 0.312, 0.20), material=WHITE, coll=coll)
 ring.data = torus_mesh(R=1.0, r=0.085)
 for k in range(8):
-    a = k * math.pi / 4 + math.pi / 8
+    a = k * math.pi / 4
     add('attic_spoke', 'box', (ax + math.cos(a) * 0.160, -0.276, az + math.sin(a) * 0.160), rot=(0, math.pi / 2 - a, 0), scale=(0.013, 0.018, 0.115), material=WHITE, coll=coll)
 add('attic_hub', 'sphere', (ax, -0.288, az), scale=(0.048, 0.028, 0.048), material=WHITE, coll=coll)
 ATTIC_BG.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = hx('#5a1c10')
@@ -259,25 +261,23 @@ add('win_sill', 'box', (wx, -0.29, wz - wh / 2 - 0.085), scale=(ww / 2 + 0.215, 
 add('win_apron', 'box', (wx, -0.25, wz - wh / 2 - 0.165), scale=(ww / 2 + 0.11, 0.06, 0.036), material=WHITE2, coll=coll)
 for k in range(7):
     add('apron_bead', 'sphere', (wx - 0.345 + 0.115 * k, -0.30, wz - wh / 2 - 0.222), scale=(0.030, 0.028, 0.030), material=WHITE, coll=coll)
-# kokoshnik fan arch above the window: pale elliptical panel, radiating white ribs, scalloped bead crown, blue ball
-kzc = wz + wh / 2 + 0.085            # base line of the arch
-k_rx, k_rz = 0.60, 0.415
-add('kok_panel', 'cyl', (wx, -0.238, kzc), rot=(math.pi / 2, 0, 0), scale=(k_rx, k_rz, 0.018), material=PALE, coll=coll)
-a0, a1 = math.radians(10), math.radians(170)
+# kokoshnik fan arch above the window: pale elliptic panel, radiating white ribs, scalloped bead crown, blue ball
+kzc = wz + wh / 2 + 0.075            # base line of the arch
+k_rx, k_rz = 0.60, 0.365
+add('kok_panel', 'cyl', (wx, -0.238, kzc), rot=(math.pi / 2, 0, 0), scale=(k_rx, k_rz, 0.016), material=PALE, coll=coll)
+a0, a1 = math.radians(8), math.radians(172)
 NR = 9
 for k in range(NR):
     a = a0 + (a1 - a0) * k / (NR - 1.0)
-    rx_, rz_ = k_rx * 0.47, k_rz * 0.47
-    add('arch_rib', 'box', (wx + rx_ * math.cos(a), -0.262, kzc + rz_ * math.sin(a)), rot=(0, math.pi / 2 - a, 0), scale=(0.022, 0.022, 0.255), material=WHITE, coll=coll)
-    bx = wx + k_rx * 0.985 * math.cos(a); bz = kzc + k_rz * 0.985 * math.sin(a)
-    add('arch_bead', 'sphere', (bx, -0.270, bz), scale=(0.058, 0.050, 0.058), material=WHITE, coll=coll)
+    rx_, rz_ = k_rx * 0.52, k_rz * 0.52
+    add('arch_rib', 'box', (wx + rx_ * math.cos(a), -0.260, kzc + rz_ * math.sin(a)), rot=(0, math.pi / 2 - a, 0), scale=(0.016, 0.020, 0.225), material=WHITE, coll=coll)
     if k < NR - 1:
         am = a + (a1 - a0) / (NR - 1.0) / 2
-        add('arch_bead2', 'sphere', (wx + k_rx * 1.02 * math.cos(am), -0.268, kzc + k_rz * 0.985 * math.sin(am)), scale=(0.040, 0.036, 0.040), material=WHITE, coll=coll)
-        add('arch_bead3', 'sphere', (wx + k_rx * 0.78 * math.cos(am), -0.272, kzc + k_rz * 0.88 * math.sin(am)), scale=(0.028, 0.026, 0.028), material=WHITE, coll=coll)
+        add('arch_bead', 'sphere', (wx + k_rx * 1.00 * math.cos(am), -0.268, kzc + k_rz * 1.00 * math.sin(am)), scale=(0.050, 0.044, 0.050), material=WHITE, coll=coll)
+        add('arch_bead2', 'sphere', (wx + k_rx * 0.84 * math.cos(a), -0.272, kzc + k_rz * 0.86 * math.sin(a)), scale=(0.026, 0.024, 0.026), material=WHITE, coll=coll)
 for sx in (-1, 1):
-    add('arch_side', 'box', (wx + sx * (k_rx + 0.02), -0.252, kzc + 0.01), scale=(0.060, 0.070, 0.070), material=WHITE, coll=coll)
-add('arch_ball', 'sphere', (wx + 0.005, -0.30, kzc + 0.075), scale=(0.070, 0.058, 0.070), material=BALL_B, coll=coll)
+    add('arch_side', 'box', (wx + sx * (k_rx + 0.015), -0.252, kzc - 0.005), scale=(0.050, 0.070, 0.062), material=WHITE, coll=coll)
+add('arch_ball', 'sphere', (wx + 0.005, -0.295, kzc + 0.065), scale=(0.062, 0.050, 0.062), material=BALL_B, coll=coll)
 # geranium pots on the sill
 for dxp in (-0.20, 0.20):
     fx = wx + dxp; fz = wz - wh / 2 - 0.035
@@ -316,14 +316,14 @@ for k in range(NB):
     bz = 2.292 + 0.012 * math.sin(k * 0.9)
     add('bulb', 'sphere', (bx, -0.355, bz), scale=(0.044, 0.038, 0.050), material=BULB, coll=coll)
     BULBS.append((bx, -0.43, bz))
-ZY_ = -0.688
-for xi_ in range(15):
-    u_ = (xi_ + 0.5) / 15.0
-    xx_ = 0.40 + 0.50 * u_
-    zt_ = z_roof_bot(xx_) - 0.115
-    hh_ = 0.10 + 0.16 * ((xi_ * 7) % 5) / 4.0
-    add('icic', 'cone', (xx_, ZY_, zt_), rot=(math.pi, 0, 0), scale=(0.020, 0.020, hh_), material=WHITE, coll=coll).data = cone_mesh(r_top=0.05)
-    add('icic2', 'cone', (xx_ + 0.015, ZY_ - 0.010, zt_ - 0.02 * hh_), rot=(math.pi, 0, 0), scale=(0.024, 0.024, hh_ * 0.45), material=WHITE, coll=coll).data = cone_mesh(r_top=0.05)
+ZY_ = -0.170
+for xi_ in range(13):
+    u_ = (xi_ + 0.5) / 13.0
+    xx_ = 0.50 + 0.44 * u_
+    zt_ = 2.235 - 0.155 * (xx_ - 0.50) / 0.34
+    hh_ = 0.09 + 0.16 * ((xi_ * 7) % 5) / 4.0
+    add('icic', 'cone', (xx_, ZY_, zt_), rot=(math.pi, 0, 0), scale=(0.018, 0.018, hh_), material=WHITE, coll=coll).data = cone_mesh(r_top=0.05)
+    add('icic2', 'cone', (xx_ + 0.013, ZY_ - 0.012, zt_ - 0.015), rot=(math.pi, 0, 0), scale=(0.022, 0.022, hh_ * 0.42), material=WHITE, coll=coll).data = cone_mesh(r_top=0.05)
 
 # ------------------------------------------------------------------ additive glow halos (subtle)
 def make_halo(name, loc, sx, sy, color, strength, power=2.4):
@@ -348,8 +348,8 @@ def make_halo(name, loc, sx, sy, color, strength, power=2.4):
     o = bpy.data.objects.new(name, me); coll.objects.link(o); o.location = loc; o.rotation_euler = Euler((math.pi / 2, 0, 0)); o.scale = (sx, sy, 1.0)
     o.visible_shadow = False
     return o
-make_halo('halo_win', (wx, -0.46, wz + 0.03), 0.72, 0.72, '#ffd2a0', 0.22, 2.8)
-make_halo('halo_winL', (-3.95, -0.46, wz), 1.35, 0.9, '#ffd2a0', 0.22, 2.8)
+make_halo('halo_win', (wx, -0.46, wz + 0.03), 0.66, 0.68, '#ffd2a8', 0.10, 2.6)
+make_halo('halo_winL', (-3.95, -0.46, wz), 1.35, 0.9, '#ffd2a8', 0.14, 2.8)
 for i, (bx, by, bz) in enumerate(BULBS):
     make_halo('halo_b%d' % i, (bx, by, bz), 0.135, 0.135, '#ffe0a0', 0.55, 2.0)
 
@@ -390,7 +390,7 @@ def bush(cx, cy, cz, s, seed):
     for _ in range(5):
         a = rng_.uniform(0, 6.28); rr = rng_.uniform(0.05, 0.18) * s
         add('bleaf', 'sphere', (cx + math.cos(a) * rr, cy - 0.03, cz + rng_.uniform(-0.07, 0.10) * s), rot=(0, rng_.uniform(-1, 1), 0), scale=(0.070 * s, 0.020, 0.028 * s), material=LEAF, coll=coll)
-bush(0.42, fy - 0.05, 1.20, 1.0, 3)
+bush(0.30, fy - 0.05, 1.10, 0.92, 3)
 # right fence in front of the small far granny
 for k in range(6):
     px_ = 1.70 + k * 0.086
@@ -482,7 +482,7 @@ def get_fir(variant, lite=False):
 _FM = {}
 def fogmats(f):
     f = round(f, 2); t = min(1.0, f / 0.86)
-    g = mixc('#20443c', '#b08eba', t * 0.97); s = mixc('#f8f2f8', '#e9d2e4', 0.05 + t * 0.86)
+    g = mixc('#20443c', '#ac86b4', t * 0.97); s = mixc('#f6eff7', '#e2c4dc', 0.05 + t * 0.88)
     return (mat('fl_g_%.2f' % f, g, 0.86, spec=0.12, bump=(9, 0.5)), mat('fl_s_%.2f' % f, s, 0.55, spec=0.28), mat('fl_t_%.2f' % f, mixc('#4a2e22', '#c69cbe', t), 0.9))
 def fir_world(x, y, s, fog, variant, rotz=0.0, xy=1.0, lite=False):
     key = (variant, round(fog, 2), lite)
@@ -524,13 +524,13 @@ for ri, (y, fog, step, lo, hi) in enumerate([(11.0, 0.62, 18, 104, 142), (14.5, 
 # ================================================================== CHARACTERS: four seated grannies + far g5
 GS = 0.488
 # arm poses (rx, out, bend, yaw) solved by FK against the measured mitten pixels (fk2)
-g1 = make_grandma_seated('g1', ccoll, (-0.87, -6.62, 0.0), rotz=0.0, coat='#2f93a6', scarf='#ecb04a', mitten='#ffc83e', glasses=False, hair='#f2c45a', smile=2, eye_col='#4a86dc', brow='#b5763a', band='#c48a2c', band_dots=('#ffe08a', '#e03a30', '#fff6e2'), scale=0.528, head_yaw=0.05, hood_dot='#fff3e0')
+g1 = make_grandma_seated('g1', ccoll, (-0.87, -6.62, 0.0), rotz=0.0, coat='#2f93a6', scarf='#f0b64a', mitten='#ffc83e', glasses=False, hair='#f4c85e', smile=2, eye_col='#4a86dc', brow='#b5763a', band='#c48a2c', band_dots=('#ffe08a', '#e03a30', '#fff6e2'), scale=0.546, head_yaw=0.05, hood_dot='#e8862a')
 pose_grandma(g1, 'R', -0.48, 0.19, -1.30, 1.39); pose_grandma(g1, 'L', -0.92, 0.23, -1.82, 0.67)
-g2 = make_grandma_seated('g2', ccoll, (-0.33, -6.62, 0.0), rotz=-0.42, coat='#9b3fae', scarf='#e2484a', mitten='#e2383c', glasses=True, hair='#b85a2a', smile=2, eye_col='#4a86dc', brow='#8a3f1c', band='#8e2e84', band_dots=('#fff6e2', '#ffd35a', '#7fc4f0'), scale=0.520, head_yaw=-0.24, head_tilt=0.04, lap=True, hood_dot='#fff6ee')
+g2 = make_grandma_seated('g2', ccoll, (-0.33, -6.62, 0.0), rotz=-0.42, coat='#9b3fae', scarf='#e2484a', mitten='#e2383c', glasses=True, hair='#b85a2a', smile=2, eye_col='#4a86dc', brow='#8a3f1c', band='#8e2e84', band_dots=('#fff6e2', '#ffd35a', '#7fc4f0'), scale=0.538, head_yaw=-0.24, head_tilt=0.04, lap=True, hood_dot='#fff6ee')
 pose_grandma(g2, 'R', -1.48, 0.26, -1.02, 0.67); pose_grandma(g2, 'L', -0.37, 0.34, -1.65, 0.56)
-g3 = make_grandma_seated('g3', ccoll, (0.262, -6.62, 0.0), rotz=0.0, coat='#dc3344', scarf='#7fb2dc', mitten='#3f8ed8', glasses=False, hair='#f3eee8', smile=2, eye_col='#4a86dc', brow='#b09a8c', band='#2e62b2', band_dots=('#fff6e2', '#8fc4f0', '#ffd35a'), scale=0.496, head_yaw=0.08, hood_dot='#fffaf4')
+g3 = make_grandma_seated('g3', ccoll, (0.262, -6.62, 0.0), rotz=0.0, coat='#dc3344', scarf='#7fb2dc', mitten='#3f8ed8', glasses=False, hair='#f3eee8', smile=2, eye_col='#4a86dc', brow='#b09a8c', band='#2e62b2', band_dots=('#fff6e2', '#8fc4f0', '#ffd35a'), scale=0.514, head_yaw=0.08, hood_dot='#fffaf4')
 pose_grandma(g3, 'R', -0.42, 0.21, -1.68, 0.56); pose_grandma(g3, 'L', -1.99, 0.21, -2.40, 0.61)
-g4 = make_grandma_seated('g4', ccoll, (0.840, -6.62, 0.0), rotz=-0.28, coat='#5878b4', scarf='#ee9ab2', mitten='#f396b0', glasses=True, hair='#e8dcc8', smile=1, eye_col='#4a86dc', brow='#a8927e', band='#c66e9a', band_dots=('#fff6e2', '#7fb0e8', '#ffd35a'), scale=0.498, head_yaw=-0.16, lap=True, hood_dot='#fff6f4')
+g4 = make_grandma_seated('g4', ccoll, (0.840, -6.62, 0.0), rotz=-0.28, coat='#5878b4', scarf='#ee9ab2', mitten='#f396b0', glasses=True, hair='#e8dcc8', smile=1, eye_col='#4a86dc', brow='#a8927e', band='#c66e9a', band_dots=('#fff6e2', '#7fb0e8', '#ffd35a'), scale=0.516, head_yaw=-0.16, lap=True, hood_dot='#fff6f4')
 pose_grandma(g4, 'R', -1.21, 0.39, -2.19, 1.06); pose_grandma(g4, 'L', -0.32, 0.06, -1.86, 0.34)
 # 5th small granny peeking behind the right fence
 g5 = make_grandma('g5', ccoll, (1.86, -4.90, 0.0), rotz=0.28, coat='#5a72c8', scarf='#f5a03a', mitten='#f5a03a', glasses=False, hair='#f4dfa6', smile=1, scale=0.575)
