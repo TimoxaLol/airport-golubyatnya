@@ -3,7 +3,10 @@ Usage: blender-headless -b --python dev/ref1_copy.py -- --out /tmp/pv/ref1.jpg [
 All key elements are placed by un-projecting measured pixel positions of the reference frame through the camera.
 Style: bright toy look, pink-lilac gradient sky, thin dark ink outlines on characters, pink haze on far firs,
 warm window glow with halos, snow ground with soft violet shadows."""
-import sys, os, math, random, argparse
+import sys, os, math, random, argparse, time
+_T0 = time.time()
+def log(m): print('[T %6.1fs] %s' % (time.time() - _T0, m), flush=True)
+log('start')
 HERE = os.path.dirname(os.path.abspath(__file__)); BL = os.path.join(os.path.dirname(HERE), 'bl'); sys.path.insert(0, BL)
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 ap = argparse.ArgumentParser()
@@ -30,7 +33,11 @@ def add(name, kind, loc=(0, 0, 0), rot=(0, 0, 0), scale=(1, 1, 1), **kw):
 
 W, H = [int(x) for x in args.size.split('x')]
 sc.render.engine = 'CYCLES'; sc.cycles.samples = args.samples; sc.cycles.use_denoising = True; sc.render.use_persistent_data = False
-sc.cycles.max_bounces = 4; sc.cycles.diffuse_bounces = 2; sc.cycles.glossy_bounces = 2; sc.cycles.transparent_max_bounces = 10
+sc.cycles.max_bounces = 3; sc.cycles.diffuse_bounces = 2; sc.cycles.glossy_bounces = 1; sc.cycles.transparent_max_bounces = 4; sc.cycles.volume_bounces = 0; sc.cycles.transmission_bounces = 1
+try:
+    sc.cycles.use_adaptive_sampling = True; sc.cycles.adaptive_threshold = 0.04
+except Exception:
+    pass
 sc.render.resolution_x = W; sc.render.resolution_y = H; sc.render.resolution_percentage = 100
 sc.render.image_settings.file_format = 'JPEG'; sc.render.image_settings.quality = 94
 sc.render.filepath = args.out
@@ -296,6 +303,7 @@ make_halo('halo_winL', (-3.95, -0.46, wz), 1.35, 1.0, '#ffd6a8', 0.24, 2.8)
 for i, (bx, by, bz) in enumerate(BULBS):
     make_halo('halo_b%d' % i, (bx, by, bz), 0.115, 0.115, '#ffe4a4', 0.55, 2.0)
 
+log('house done')
 # ================================================================== BENCH (measured: seat top 0.50, rail 0.78..0.885, armrest 0.54..0.63)
 bx_c = 0.01; BL_ = 1.34
 Y_SF = -6.50; Y_SB = -6.05
@@ -340,6 +348,7 @@ for k in range(6):
     add('psnowR', 'sphere', (px_, -4.62, 0.855), scale=(0.050, 0.042, 0.032), material=SNOW_BRIGHT, coll=coll)
 add('fence_railR', 'box', (1.96, -4.58, 0.70), scale=(0.32, 0.035, 0.045), material=BENCH_W2, coll=coll)
 
+log('bench+fences done')
 # ================================================================== FIRS: lacy snow-laden firs + pink distance haze
 def mixc(c1, c2, f):
     a = hx(c1); b = hx(c2); return (a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f, 1.0)
@@ -365,9 +374,11 @@ def _uv_sphere(seg, rings):
     return vs, fs
 _US = _uv_sphere(7, 4)
 
-def fir_lacy(variant):
+def fir_lacy(variant, lite=False):
     """Snow-laden lacy fir (height ~5.35): dark drooping branch pads + white snow pads tier by tier, thin spire with snow."""
     rng = random.Random(400 + variant * 29); vs = []; fs = []; mi = []
+    if lite:
+        return fir_lite(variant)
     us_vs, us_fs = _US
     def push(mat_i, a, dist, z, sx, sy, sz, droop, roll=0.0):
         base = len(vs); ca, sa = math.cos(a), math.sin(a); cd, sd = math.cos(droop), math.sin(droop)
@@ -412,28 +423,69 @@ def fir_lacy(variant):
         p.material_index = m_; p.use_smooth = True
     return me
 
+def fir_lite(variant):
+    """Cheap fir for mid/far rows: fewer tiers, single pad per branch, no tip details."""
+    rng = random.Random(700 + variant * 31); vs = []; fs = []; mi = []
+    us_vs, us_fs = _US
+    def push(mat_i, a, dist, z, sx, sy, sz, droop, roll=0.0):
+        base = len(vs); ca, sa = math.cos(a), math.sin(a); cd, sd = math.cos(droop), math.sin(droop)
+        cr, sr = math.cos(roll), math.sin(roll)
+        ox, oy = ca * dist, sa * dist
+        for (x, y, zz) in us_vs:
+            x1 = x * sx; y1 = y * sy; z1 = zz * sz
+            y2 = y1 * cr - z1 * sr; z2 = y1 * sr + z1 * cr
+            x3 = x1 * cd + z2 * sd; z3 = -x1 * sd + z2 * cd
+            X = ox + x3 * ca - y2 * sa; Y = oy + x3 * sa + y2 * ca
+            vs.append((X, Y, z + z3))
+        for f in us_fs:
+            fs.append(tuple(base + k for k in f)); mi.append(mat_i)
+    push(2, 0.0, 0.0, 0.9, 0.13, 0.13, 1.0, 0.0)
+    N = 9
+    for k in range(N):
+        u = k / (N - 1.0)
+        z_k = 0.80 + 3.85 * (u ** 0.94)
+        r_k = (1.30 * ((1.0 - u) ** 0.92) + 0.06) * (0.93 + 0.07 * math.sin(k * 2.3 + variant * 1.7))
+        nb = 6 if r_k > 0.45 else 5
+        off = k * 0.61 + rng.uniform(-0.25, 0.25)
+        push(0, 0.0, 0.0, z_k - 0.06, r_k * 0.66, r_k * 0.66, 0.16 * r_k + 0.10, 0.0)
+        for j in range(nb):
+            a = 2 * math.pi * j / nb + off + rng.uniform(-0.12, 0.12)
+            L = r_k * rng.uniform(0.86, 1.14)
+            droop = rng.uniform(0.34, 0.52); roll = rng.uniform(-0.25, 0.25)
+            push(0, a, 0.50 * L, z_k, 0.56 * L, 0.20 * L + 0.05, 0.075 * L + 0.05, droop, roll)
+            push(1, a, 0.47 * L, z_k + 0.050 + 0.030 * L, 0.50 * L, 0.155 * L + 0.035, 0.060 * L + 0.035, droop, roll)
+    push(0, 0.0, 0.0, 5.02, 0.085, 0.085, 0.26, 0.0)
+    push(1, 0.0, 0.0, 5.20, 0.060, 0.060, 0.19, 0.0)
+    me = bpy.data.meshes.new('firl_%d_l' % variant); me.from_pydata(vs, [], fs); me.update()
+    me.materials.append(None); me.materials.append(None); me.materials.append(None)
+    for p, m_ in zip(me.polygons, mi):
+        p.material_index = m_; p.use_smooth = True
+    return me
+
 _FDM = {}
-def get_fir(variant):
-    if variant not in _FDM:
-        _FDM[variant] = fir_lacy(variant)
-    return _FDM[variant]
+def get_fir(variant, lite=False):
+    key = (variant, lite)
+    if key not in _FDM:
+        _FDM[key] = fir_lacy(variant, lite)
+    return _FDM[key]
 _FM = {}
 def fogmats(f):
     f = round(f, 2); t = min(1.0, f / 0.62)
     g = mixc('#12332d', '#b98cb4', t * 0.96); s = mixc('#f4eff7', '#ddb6d3', 0.06 + t * 0.86)
     return (mat('fl_g_%.2f' % f, g, 0.88, spec=0.10, bump=(9, 0.5)), mat('fl_s_%.2f' % f, s, 0.55, spec=0.28), mat('fl_t_%.2f' % f, mixc('#4a2e22', '#b98cb4', t), 0.9))
-def fir_world(x, y, s, fog, variant, rotz=0.0, xy=1.0):
-    key = (variant, round(fog, 2))
+def fir_world(x, y, s, fog, variant, rotz=0.0, xy=1.0, lite=False):
+    key = (variant, round(fog, 2), lite)
     if key not in _FM:
-        me = get_fir(variant).copy()
+        me = get_fir(variant, lite).copy()
         for i_, mm_ in enumerate(fogmats(fog)): me.materials[i_] = mm_
         _FM[key] = me
     return add('fir', _FM[key], (x, y, 0.0), rot=(0, 0, rotz), scale=(s * xy, s * xy, s), coll=coll)
+log('firs done')
 FIR_H = 5.35
-def place_fir(px, pt, y, fog, v, rz=0.0, mult=1.0):
+def place_fir(px, pt, y, fog, v, rz=0.0, mult=1.0, lite=False):
     P = unp(px, pt, y)
     s = (P.z / FIR_H) * mult
-    fir_world(P.x, y, s, fog, v, rz)
+    fir_world(P.x, y, s, fog, v, rz, lite=lite)
 
 # --- hero firs right of the izba (crisp, dark, snow-laden)  (reference pixel top: x, y)
 HERO = [(423, 96, 3.95, 0.0, 0, 0.5, 1.00), (500, 108, 4.65, 0.02, 1, 1.7, 0.95), (540, 118, 4.85, 0.03, 2, 2.6, 0.95),
@@ -447,16 +499,16 @@ MID = [(150, 108, 7.0, 0.20, 0, 1.1, 1.0), (184, 124, 7.7, 0.26, 1, 2.3, 1.0), (
        (318, 144, 8.7, 0.34, 0, 1.0, 0.95), (388, 128, 8.4, 0.32, 2, 2.0, 0.95), (452, 124, 8.0, 0.30, 0, 1.4, 0.95),
        (476, 136, 8.5, 0.34, 1, 0.2, 0.95), (348, 142, 8.8, 0.35, 1, 2.5, 0.95), (560, 140, 8.6, 0.35, 2, 1.2, 0.92)]
 for (px, pt, y, fog, v, rz, mu) in MID:
-    place_fir(px, pt, y, fog, v, rz, mu)
+    place_fir(px, pt, y, fog, v, rz, mu, lite=True)
 # --- far fogged rows (pink haze): short tops spread over the skyline
 rng = random.Random(21)
-for ri, (y, fog) in enumerate([(13.0, 0.52), (16.0, 0.57), (20.0, 0.62)]):
-    step = 30 if ri == 0 else 34
+for ri, (y, fog) in enumerate([(13.0, 0.52), (17.0, 0.59)]):
+    step = 40 if ri == 0 else 46
     for px in range(-20, 610, step):
         pxj = px + rng.uniform(-step * 0.3, step * 0.3)
-        py = rng.uniform(118, 150) if ri < 2 else rng.uniform(124, 156)
+        py = rng.uniform(118, 150) if ri < 1 else rng.uniform(124, 156)
         yj = y + rng.uniform(-1.0, 1.0)
-        place_fir(pxj, py, yj, fog, rng.randint(0, 2), rng.uniform(0, 6.28), rng.uniform(0.90, 1.06))
+        place_fir(pxj, py, yj, fog, rng.randint(0, 2), rng.uniform(0, 6.28), rng.uniform(0.90, 1.06), lite=True)
 
 # ================================================================== CHARACTERS: four seated grannies + far g5
 GS = 0.488
@@ -483,6 +535,7 @@ add('sh_bench2', 'sphere', (0.55, -6.05, 0.032), rot=(0, 0, -0.42), scale=(1.75,
 for gx_ in (-0.85, -0.34, 0.25, 0.83):
     add('sh_g', 'sphere', (gx_ + 0.10, -6.58, 0.040), rot=(0, 0, -0.45), scale=(0.24, 0.16, 0.012), material=SHADOW, coll=coll)
 
+log('chars done')
 # ------------------------------------------------------------------ ink outlines (Freestyle, characters only)
 if not args.nostyle:
     try:
@@ -500,6 +553,6 @@ if not args.nostyle:
     except Exception as ex:
         print('freestyle setup failed:', ex)
 
-print('BUILD done, rendering', args.out)
+log('BUILD done, rendering ' + args.out)
 bpy.ops.render.render(write_still=True)
-print('SAVED', args.out)
+log('SAVED ' + args.out)

@@ -55,6 +55,9 @@ jobs:
           /opt/blender/blender -b --python "$STILL_SCRIPT" -- --out "out/$STILL_OUT" $STILL_ARGS > out/render.log 2>&1 || true
           grep -v "DeprecationWarning\|degenerated" out/render.log | tail -40
           test -s "out/$STILL_OUT"
+      - name: Show render log
+        if: always()
+        run: grep -v "DeprecationWarning\|degenerated" out/render.log | tail -60 || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
